@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistics — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="statistics">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="stats_title">Local Demonstration Statistics</h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="stats_subtitle">Genuine charts calculated strictly from data stored in this browser.</p>
+      </div>
+    </section>
+
+    <section class="py-10">
+      <div class="dd-container space-y-6">
+        <div class="dd-notice dd-notice-info">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 shrink-0 text-[var(--dd-accent)]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <div>
+            <strong class="block font-bold" data-i18n="stats_banner_title">Transparent Local Data Only</strong>
+            <span class="text-xs sm:text-sm" data-i18n="stats_banner_desc">These charts display ONLY your local browser data for demonstration — they do NOT represent nationwide DoseDex users, government totals, or live analytics. No random or fabricated numbers are used.</span>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="dd-grid-stats">
+          <div class="dd-card p-5">
+            <div class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]" data-i18n="stats_kpi_profiles">Local Profiles</div>
+            <div id="s-profiles" class="mt-1 text-3xl font-extrabold text-[var(--dd-navy)]">0</div>
+          </div>
+          <div class="dd-card p-5">
+            <div class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]" data-i18n="stats_kpi_records">Vaccination Records</div>
+            <div id="s-records" class="mt-1 text-3xl font-extrabold text-[var(--dd-navy)]">0</div>
+          </div>
+          <div class="dd-card p-5">
+            <div class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]" data-i18n="stats_kpi_completed">Completed Records</div>
+            <div id="s-completed" class="mt-1 text-3xl font-extrabold text-[var(--dd-success)]">0</div>
+          </div>
+          <div class="dd-card p-5">
+            <div class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]" data-i18n="stats_kpi_pending">Pending Records</div>
+            <div id="s-pending" class="mt-1 text-3xl font-extrabold text-[var(--dd-warning)]">0</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid gap-6 lg:grid-cols-2">
+          <!-- State-wise Registrations -->
+          <div class="dd-card p-6">
+            <h2 class="mb-4 text-base font-bold text-[var(--dd-navy)]" data-i18n="stats_chart_state">State-wise Local Registration</h2>
+            <div id="state-chart-wrap" class="relative h-64">
+              <canvas id="chart-state"></canvas>
+            </div>
+            <div id="state-empty" class="dd-empty hidden py-10">
+              <p class="text-sm text-[var(--dd-text-muted)]" data-i18n="stats_empty_profile">Register a local profile to populate state-wise and age-wise charts.</p>
+              <a href="register.html" class="dd-btn dd-btn-primary dd-btn-sm mt-4" data-i18n="stats_empty_cta_reg">Register Profile</a>
+            </div>
+          </div>
+
+          <!-- Age-wise Registrations -->
+          <div class="dd-card p-6">
+            <h2 class="mb-4 text-base font-bold text-[var(--dd-navy)]" data-i18n="stats_chart_age">Age-wise Local Registration</h2>
+            <div id="age-chart-wrap" class="relative h-64">
+              <canvas id="chart-age"></canvas>
+            </div>
+            <div id="age-empty" class="dd-empty hidden py-10">
+              <p class="text-sm text-[var(--dd-text-muted)]" data-i18n="stats_empty_profile">Register a local profile to populate state-wise and age-wise charts.</p>
+              <a href="register.html" class="dd-btn dd-btn-primary dd-btn-sm mt-4" data-i18n="stats_empty_cta_reg">Register Profile</a>
+            </div>
+          </div>
+
+          <!-- Records by Status -->
+          <div class="dd-card p-6">
+            <h2 class="mb-4 text-base font-bold text-[var(--dd-navy)]" data-i18n="stats_chart_records">Vaccination Records by Status</h2>
+            <div id="status-chart-wrap" class="relative h-64">
+              <canvas id="chart-status"></canvas>
+            </div>
+            <div id="status-empty" class="dd-empty hidden py-10">
+              <p class="text-sm text-[var(--dd-text-muted)]" data-i18n="stats_empty_records">Add vaccination records in the Tracker to generate genuine record charts.</p>
+              <a href="tracker.html" class="dd-btn dd-btn-primary dd-btn-sm mt-4" data-i18n="stats_empty_cta_track">Open Tracker</a>
+            </div>
+          </div>
+
+          <!-- Records by Vaccine -->
+          <div class="dd-card p-6">
+            <h2 class="mb-4 text-base font-bold text-[var(--dd-navy)]" data-i18n="stats_chart_vaccines">Recorded Doses by Vaccine</h2>
+            <div id="vaccine-chart-wrap" class="relative h-64">
+              <canvas id="chart-vaccines"></canvas>
+            </div>
+            <div id="vaccine-empty" class="dd-empty hidden py-10">
+              <p class="text-sm text-[var(--dd-text-muted)]" data-i18n="stats_empty_records">Add vaccination records in the Tracker to generate genuine record charts.</p>
+              <a href="tracker.html" class="dd-btn dd-btn-primary dd-btn-sm mt-4" data-i18n="stats_empty_cta_track">Open Tracker</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const charts = {};
+
+      function destroyCharts() {
+        Object.keys(charts).forEach((k) => {
+          if (charts[k]) {
+            charts[k].destroy();
+            charts[k] = null;
+          }
+        });
+      }
+
+      function getAgeBucket(dob) {
+        const age = app.calculateAgeDetails(dob);
+        if (!age) return null;
+        if (age.totalDays < 365) return app.t('age_infancy');
+        if (age.years < 5) return app.t('age_early_childhood');
+        if (age.years < 10) return app.t('age_school_age');
+        if (age.years < 18) return app.t('age_adolescence');
+        return app.t('age_adulthood');
+      }
+
+      function renderAll() {
+        destroyCharts();
+        const profile = app.getProfile();
+        const records = app.getRecords();
+        const completed = records.filter((r) => r.status === 'completed').length;
+        const pending = records.filter((r) => r.status === 'pending').length;
+
+        document.getElementById('s-profiles').textContent = profile ? '1' : '0';
+        document.getElementById('s-records').textContent = String(records.length);
+        document.getElementById('s-completed').textContent = String(completed);
+        document.getElementById('s-pending').textContent = String(pending);
+
+        if (typeof Chart === 'undefined') return;
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#CBD5E1' : '#334155';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+        const baseOpts = {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650 },
+          plugins: {
+            legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Inter', size: 11 } }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: textColor }, grid: { color: gridColor } }
+          }
+        };
+
+        // Profile charts
+        const stateWrap = document.getElementById('state-chart-wrap');
+        const stateEmpty = document.getElementById('state-empty');
+        const ageWrap = document.getElementById('age-chart-wrap');
+        const ageEmpty = document.getElementById('age-empty');
+
+        if (!profile) {
+          stateWrap.classList.add('hidden');
+          stateEmpty.classList.remove('hidden');
+          ageWrap.classList.add('hidden');
+          ageEmpty.classList.remove('hidden');
+        } else {
+          stateWrap.classList.remove('hidden');
+          stateEmpty.classList.add('hidden');
+          ageWrap.classList.remove('hidden');
+          ageEmpty.classList.add('hidden');
+
+          charts.state = new Chart(document.getElementById('chart-state'), {
+            type: 'bar',
+            data: {
+              labels: [profile.state],
+              datasets: [{
+                label: app.t('stats_count_label'),
+                data: [1],
+                backgroundColor: ['#1E3A8A'],
+                borderRadius: 8,
+                maxBarThickness: 64
+              }]
+            },
+            options: baseOpts
+          });
+
+          const buckets = [
+            app.t('age_infancy'),
+            app.t('age_early_childhood'),
+            app.t('age_school_age'),
+            app.t('age_adolescence'),
+            app.t('age_adulthood')
+          ];
+          const userBucket = getAgeBucket(profile.dob);
+          const bucketData = buckets.map((b) => (b === userBucket ? 1 : 0));
+
+          charts.age = new Chart(document.getElementById('chart-age'), {
+            type: 'bar',
+            data: {
+              labels: buckets,
+              datasets: [{
+                label: app.t('stats_count_label'),
+                data: bucketData,
+                backgroundColor: bucketData.map((v) => (v > 0 ? '#3B82F6' : (isDark ? '#334155' : '#E2E8F0'))),
+                borderRadius: 8
+              }]
+            },
+            options: baseOpts
+          });
+        }
+
+        // Record charts
+        const statusWrap = document.getElementById('status-chart-wrap');
+        const statusEmpty = document.getElementById('status-empty');
+        const vaccineWrap = document.getElementById('vaccine-chart-wrap');
+        const vaccineEmpty = document.getElementById('vaccine-empty');
+
+        if (records.length === 0) {
+          statusWrap.classList.add('hidden');
+          statusEmpty.classList.remove('hidden');
+          vaccineWrap.classList.add('hidden');
+          vaccineEmpty.classList.remove('hidden');
+        } else {
+          statusWrap.classList.remove('hidden');
+          statusEmpty.classList.add('hidden');
+          vaccineWrap.classList.remove('hidden');
+          vaccineEmpty.classList.add('hidden');
+
+          charts.status = new Chart(document.getElementById('chart-status'), {
+            type: 'doughnut',
+            data: {
+              labels: [app.t('tracker_status_completed'), app.t('tracker_status_pending')],
+              datasets: [{
+                data: [completed, pending],
+                backgroundColor: ['#059669', '#D97706'],
+                borderColor: isDark ? '#111827' : '#FFFFFF',
+                borderWidth: 3
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650 },
+              plugins: {
+                legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Inter', size: 12 } } }
+              }
+            }
+          });
+
+          const byVaccine = {};
+          records.forEach((r) => {
+            const shortName = r.vaccineName.split('(')[0].trim();
+            byVaccine[shortName] = (byVaccine[shortName] || 0) + 1;
+          });
+
+          charts.vaccines = new Chart(document.getElementById('chart-vaccines'), {
+            type: 'bar',
+            data: {
+              labels: Object.keys(byVaccine),
+              datasets: [{
+                label: app.t('stats_count_label'),
+                data: Object.values(byVaccine),
+                backgroundColor: '#3B82F6',
+                borderRadius: 6
+              }]
+            },
+            options: baseOpts
+          });
+        }
+      }
+
+      window.addEventListener('dosedex:themechange', renderAll);
+      window.addEventListener('dosedex:langchange', renderAll);
+      renderAll();
+    });
+  </script>
+</body>
+</html>

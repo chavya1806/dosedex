@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developers — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="developers">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <!-- Opening Logo First -->
+    <section class="border-b border-[var(--dd-border)] bg-[var(--dd-surface)] py-12 md:py-16">
+      <div class="dd-container text-center">
+        <div id="intro-logo" class="dd-dev-sequence-logo intro-stage mx-auto mb-5 flex justify-center"></div>
+        <h1 class="dd-hero-enter text-3xl font-extrabold tracking-tight text-[var(--dd-navy)] sm:text-4xl" data-i18n="dev_title">Meet the Creators of DoseDex</h1>
+        <p class="dd-hero-enter-delay mx-auto mt-3 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="dev_subtitle">Built as a clean, trustworthy educational healthcare platform to make vaccination information simpler to organise.</p>
+      </div>
+    </section>
+
+    <!-- Single Smooth Split-Panel Co-Creators Reveal -->
+    <section class="py-12 md:py-16">
+      <div class="dd-container">
+        <div id="split-stage" class="dd-split-stage" aria-label="Co-creators of DoseDex">
+          <!-- Left Panel: Sravya -->
+          <article class="dd-creator-panel dd-creator-left text-center">
+            <div class="dd-creator-monogram" style="background:linear-gradient(135deg,#2563EB,#0D9488);" aria-hidden="true">S</div>
+            <h2 class="text-2xl font-extrabold tracking-tight text-[var(--dd-navy)]">Sravya</h2>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--dd-accent)]" data-i18n="dev_sravya_role">Co-Creator · DoseDex</p>
+            <p class="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-[var(--dd-text-secondary)]" data-i18n="dev_sravya_desc">Co-designed and helped shape DoseDex to make vaccination schedules, trackers, and reminders clearer and more approachable for everyone.</p>
+          </article>
+
+          <!-- Centre DoseDex Logo Emblem -->
+          <div class="dd-center-emblem">
+            <div id="center-emblem-ring" class="dd-emblem-ring"></div>
+            <span class="mt-3 text-xs font-bold uppercase tracking-wider text-[var(--dd-text-muted)]" data-i18n="dev_center_label">Co-Created With Care</span>
+            <span class="mt-0.5 text-sm font-extrabold text-[var(--dd-navy)]">DoseDex</span>
+          </div>
+
+          <!-- Right Panel: Charme -->
+          <article class="dd-creator-panel dd-creator-right text-center">
+            <div class="dd-creator-monogram" style="background:linear-gradient(135deg,#7C3AED,#2563EB);" aria-hidden="true">C</div>
+            <h2 class="text-2xl font-extrabold tracking-tight text-[var(--dd-navy)]">Charme</h2>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--dd-accent)]" data-i18n="dev_charme_role">Co-Creator · DoseDex</p>
+            <p class="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-[var(--dd-text-secondary)]" data-i18n="dev_charme_desc">Co-designed and helped build DoseDex with a focus on thoughtful presentation, clarity, and practical organisation for families.</p>
+          </article>
+        </div>
+
+        <!-- Story Behind DoseDex -->
+        <div class="dd-card dd-reveal mx-auto mt-12 max-w-4xl p-6 md:p-10">
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-[var(--dd-accent-soft)] px-3 py-1 text-xs font-bold text-[var(--dd-accent-soft-text)]">
+            <span>DD</span>
+            <span>·</span>
+            <span data-i18n="tagline">Vaccination, Made Easy.</span>
+          </div>
+          <h2 class="text-2xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="dev_story_title">The Idea Behind DoseDex</h2>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--dd-text-secondary)] sm:text-base" data-i18n="dev_story_p1">Vaccination schedules can feel scattered across paper cards, pamphlets, and confusing web pages. Sravya and Charme envisioned DoseDex as a single, calm, easy-to-navigate space combining the clarity of a reference book with the practicality of a modern immunisation organiser.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--dd-text-secondary)] sm:text-base" data-i18n="dev_story_p2">Inspired by trustworthy public healthcare design, DoseDex focuses on accuracy, multilingual accessibility in English, Hindi, and Telugu, and honest privacy practices — helping individuals and families stay organised before consulting qualified healthcare professionals.</p>
+
+          <div class="mt-7 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-4">
+              <div class="dd-icon-tile dd-tile-blue mb-2.5" style="width:36px;height:36px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <h3 class="text-sm font-bold text-[var(--dd-navy)]" data-i18n="dev_pillars_1">Accuracy &amp; Honesty</h3>
+              <p class="mt-1 text-xs text-[var(--dd-text-muted)]" data-i18n="dev_pillars_1_d">Official Indian UIP schedule references with transparent sources.</p>
+            </div>
+            <div class="rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-4">
+              <div class="dd-icon-tile dd-tile-emerald mb-2.5" style="width:36px;height:36px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <h3 class="text-sm font-bold text-[var(--dd-navy)]" data-i18n="dev_pillars_2">Inclusive Design</h3>
+              <p class="mt-1 text-xs text-[var(--dd-text-muted)]" data-i18n="dev_pillars_2_d">English, Hindi, Telugu, dark mode, and keyboard accessibility.</p>
+            </div>
+            <div class="rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-4">
+              <div class="dd-icon-tile dd-tile-violet mb-2.5" style="width:36px;height:36px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <h3 class="text-sm font-bold text-[var(--dd-navy)]" data-i18n="dev_pillars_3">Privacy First</h3>
+              <p class="mt-1 text-xs text-[var(--dd-text-muted)]" data-i18n="dev_pillars_3_d">Local demonstration storage with zero fake user metrics.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const introLogo = document.getElementById('intro-logo');
+      introLogo.innerHTML = app.getLogoSvg(74);
+      document.getElementById('center-emblem-ring').innerHTML = app.getLogoSvg(56);
+
+      const stage = document.getElementById('split-stage');
+
+      // Single smooth sequence: Logo first -> Co-creators revealed
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        introLogo.classList.remove('intro-stage');
+        stage.classList.add('revealed');
+      } else {
+        setTimeout(() => {
+          introLogo.classList.remove('intro-stage');
+          stage.classList.add('revealed');
+        }, 700);
+      }
+    });
+  </script>
+</body>
+</html>

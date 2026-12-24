@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact &amp; Share — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="contact">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="contact_title">Contact &amp; Share DoseDex</h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="contact_subtitle">Share this educational platform with classmates, families, and communities.</p>
+      </div>
+    </section>
+
+    <section class="py-10">
+      <div class="dd-container space-y-8">
+        <!-- School Contact Details Card (Ready to update once user provides details) -->
+        <div class="dd-card p-6 md:p-8">
+          <div class="flex items-start gap-3.5">
+            <div class="dd-icon-tile dd-tile-indigo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-[var(--dd-navy)]" data-i18n="contact_school_title">School Contact Details</h2>
+              <p class="mt-1.5 text-sm text-[var(--dd-text-secondary)]" data-i18n="contact_school_pending">School contact details can be added here once provided (school name, email, phone, and address).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlighted Clickable Website Link & Copy -->
+        <div class="dd-card p-6 md:p-8">
+          <h2 class="text-xl font-bold text-[var(--dd-navy)]" data-i18n="contact_copy_title">Share Website Link</h2>
+          <p class="mt-1.5 text-sm text-[var(--dd-text-secondary)]" data-i18n="contact_copy_desc">Copy the current DoseDex URL or use your device's built-in share sheet.</p>
+
+          <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a id="share-url-link" href="index.html" class="dd-share-link-box" target="_blank" rel="noopener noreferrer" aria-label="DoseDex website link"></a>
+            <button type="button" id="copy-link-btn" class="dd-btn dd-btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copy-btn-label" data-i18n="contact_copy_btn">Copy Website Link</span>
+            </button>
+            <button type="button" id="native-share-btn" class="dd-btn dd-btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+              <span data-i18n="contact_share_btn">Share Website</span>
+            </button>
+          </div>
+          <div id="share-feedback" class="mt-3 hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Colourful Platform Share Links -->
+        <div class="space-y-4">
+          <h2 class="text-xl font-bold text-[var(--dd-navy)]" data-i18n="contact_platforms_title">Share &amp; Connect Platforms</h2>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- Email Share -->
+            <div class="dd-card dd-card-hover flex flex-col p-5">
+              <div class="dd-icon-tile dd-tile-blue mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="contact_email_label">Email Share</h3>
+              <p class="mt-1 flex-1 text-xs text-[var(--dd-text-secondary)]" data-i18n="contact_email_desc">Open your email app with a pre-filled DoseDex message.</p>
+              <a id="email-share-link" href="#" class="dd-btn dd-btn-secondary dd-btn-sm mt-4 self-start" data-i18n="contact_open_platform">Open</a>
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="dd-card dd-card-hover flex flex-col p-5">
+              <div class="dd-icon-tile dd-tile-emerald mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
+              <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="contact_whatsapp_label">WhatsApp</h3>
+              <p class="mt-1 flex-1 text-xs text-[var(--dd-text-secondary)]" data-i18n="contact_whatsapp_desc">Share the DoseDex link via WhatsApp.</p>
+              <a id="whatsapp-share-link" href="#" target="_blank" rel="noopener noreferrer" class="dd-btn dd-btn-secondary dd-btn-sm mt-4 self-start" data-i18n="contact_open_platform">Open</a>
+            </div>
+
+            <!-- Instagram -->
+            <div class="dd-card dd-card-hover flex flex-col p-5">
+              <div class="dd-icon-tile dd-tile-rose mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+              </div>
+              <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="contact_instagram_label">Instagram</h3>
+              <p class="mt-1 flex-1 text-xs text-[var(--dd-text-secondary)]" data-i18n="contact_instagram_desc">Open Instagram (general platform link).</p>
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="dd-btn dd-btn-secondary dd-btn-sm mt-4 self-start" data-i18n="contact_open_platform">Open</a>
+            </div>
+
+            <!-- YouTube -->
+            <div class="dd-card dd-card-hover flex flex-col p-5">
+              <div class="dd-icon-tile dd-tile-amber mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+              </div>
+              <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="contact_youtube_label">YouTube</h3>
+              <p class="mt-1 flex-1 text-xs text-[var(--dd-text-secondary)]" data-i18n="contact_youtube_desc">Open YouTube (general platform link).</p>
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="dd-btn dd-btn-secondary dd-btn-sm mt-4 self-start" data-i18n="contact_open_platform">Open</a>
+            </div>
+
+            <!-- LinkedIn -->
+            <div class="dd-card dd-card-hover flex flex-col p-5">
+              <div class="dd-icon-tile dd-tile-sky mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              </div>
+              <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="contact_linkedin_label">LinkedIn</h3>
+              <p class="mt-1 flex-1 text-xs text-[var(--dd-text-secondary)]" data-i18n="contact_linkedin_desc">Share DoseDex on LinkedIn.</p>
+              <a id="linkedin-share-link" href="#" target="_blank" rel="noopener noreferrer" class="dd-btn dd-btn-secondary dd-btn-sm mt-4 self-start" data-i18n="contact_open_platform">Open</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const homeUrl = window.location.href.replace(/contact\.html.*$/i, 'index.html');
+      const linkEl = document.getElementById('share-url-link');
+      const copyBtn = document.getElementById('copy-link-btn');
+      const copyBtnLabel = document.getElementById('copy-btn-label');
+      const shareBtn = document.getElementById('native-share-btn');
+      const feedbackEl = document.getElementById('share-feedback');
+
+      linkEl.href = homeUrl;
+      linkEl.textContent = homeUrl;
+
+      const shareMessage = `DoseDex — ${app.t('tagline')}`;
+      document.getElementById('email-share-link').href =
+        `mailto:?subject=${encodeURIComponent(shareMessage)}&body=${encodeURIComponent(shareMessage + '\n' + homeUrl)}`;
+      document.getElementById('whatsapp-share-link').href =
+        `https://wa.me/?text=${encodeURIComponent(shareMessage + ' ' + homeUrl)}`;
+      document.getElementById('linkedin-share-link').href =
+        `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(homeUrl)}`;
+
+      function showStatus(msg, type) {
+        feedbackEl.className = `dd-notice dd-notice-${type} text-sm`;
+        feedbackEl.textContent = msg;
+      }
+
+      function highlightLinkText() {
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(linkEl);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch {
+          // Ignore selection errors
+        }
+        linkEl.classList.add('copied');
+        copyBtnLabel.textContent = app.t('contact_copied_btn');
+        setTimeout(() => {
+          linkEl.classList.remove('copied');
+          copyBtnLabel.textContent = app.t('contact_copy_btn');
+        }, 2500);
+      }
+
+      async function copyUrl() {
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(homeUrl);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            const temp = document.createElement('textarea');
+            temp.value = homeUrl;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(temp);
+          } catch {
+            copied = false;
+          }
+        }
+        highlightLinkText();
+        if (copied) {
+          showStatus(app.t('contact_copied_msg'), 'success');
+          app.showToast(app.t('contact_copied_msg'), 'success');
+        } else {
+          showStatus(app.t('contact_copy_fail'), 'warning');
+          app.showToast(app.t('contact_copy_fail'), 'warning');
+        }
+      }
+
+      copyBtn.addEventListener('click', copyUrl);
+
+      shareBtn.addEventListener('click', async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'DoseDex',
+              text: shareMessage,
+              url: homeUrl
+            });
+            showStatus(app.t('contact_shared_msg'), 'success');
+            app.showToast(app.t('contact_shared_msg'), 'success');
+          } catch (err) {
+            if (err && err.name !== 'AbortError') copyUrl();
+          }
+        } else {
+          copyUrl();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

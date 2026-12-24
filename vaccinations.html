@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaccination Guide — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="vaccinations">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="guide_title">Vaccination Guide</h1>
+        <p class="mt-2 max-w-3xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="guide_subtitle">Organised educational reference aligned with India's National Immunization Schedule (UIP) and official MoHFW / NHM guidelines.</p>
+      </div>
+    </section>
+
+    <section class="py-8">
+      <div class="dd-container space-y-6">
+        <!-- Medical Disclaimer Banner -->
+        <div class="dd-notice dd-notice-warning">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <div>
+            <strong class="block font-bold" data-i18n="guide_medical_disclaimer_title">Educational Reference Only</strong>
+            <span class="text-xs sm:text-sm" data-i18n="guide_medical_disclaimer">DoseDex is not a doctor and does not replace professional medical advice. Always verify individual vaccination timing, catch-up doses, and eligibility with a qualified healthcare professional or official U-WIN / MCP card.</span>
+          </div>
+        </div>
+
+        <!-- Personalised Status Banner -->
+        <div id="personal-banner" class="dd-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"></div>
+
+        <!-- Search & Age Group Filters -->
+        <div class="space-y-4">
+          <div class="relative max-w-md">
+            <input id="guide-search" type="search" class="dd-input pl-10" placeholder="Search vaccine name or purpose..." data-i18n-placeholder="guide_search_placeholder" aria-label="Search vaccines" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dd-text-muted)]" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <div id="age-tabs" class="dd-tabs" role="tablist" aria-label="Age group filters"></div>
+        </div>
+
+        <!-- Routine UIP Schedule Section -->
+        <div class="space-y-4 pt-2">
+          <div class="border-l-4 border-[#1E3A8A] pl-4 dark:border-[#3B82F6]">
+            <h2 class="text-xl font-extrabold text-[var(--dd-navy)]" data-i18n="guide_section_national">Routine Government Programme (UIP — Free at Public Facilities)</h2>
+            <div id="national-meta" class="mt-1.5 text-xs text-[var(--dd-text-muted)]"></div>
+          </div>
+          <div id="national-grid" class="grid gap-5 md:grid-cols-2"></div>
+        </div>
+
+        <!-- Additional & Adult Vaccines Section -->
+        <div class="space-y-4 pt-8">
+          <div class="border-l-4 border-slate-400 pl-4 dark:border-slate-600">
+            <h2 class="text-xl font-extrabold text-[var(--dd-navy)]" data-i18n="guide_section_additional">Additional &amp; Adult Vaccines (Separate — Individual Clinical Advice)</h2>
+            <div id="additional-meta" class="mt-1.5 text-xs text-[var(--dd-text-muted)]"></div>
+          </div>
+          <div id="additional-grid" class="grid gap-5 md:grid-cols-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const data = window.DoseDexData;
+      const searchEl = document.getElementById('guide-search');
+      const tabsEl = document.getElementById('age-tabs');
+      const bannerEl = document.getElementById('personal-banner');
+      const natMetaEl = document.getElementById('national-meta');
+      const addMetaEl = document.getElementById('additional-meta');
+      const natGrid = document.getElementById('national-grid');
+      const addGrid = document.getElementById('additional-grid');
+
+      let activeGroup = 'all';
+
+      function getTrackerStatus(vaccine) {
+        const records = app.getRecords().filter((r) => r.vaccineId === vaccine.id);
+        if (records.length === 0) return null;
+        const doneCount = records.filter((r) => r.status === 'completed').length;
+        const pendingCount = records.filter((r) => r.status === 'pending').length;
+        if (doneCount >= vaccine.dosesCount) return { key: 'guide_status_completed', cls: 'dd-badge-green', count: `${doneCount}/${vaccine.dosesCount}` };
+        if (doneCount > 0) return { key: 'guide_status_partial', cls: 'dd-badge-blue', count: `${doneCount}/${vaccine.dosesCount}` };
+        if (pendingCount > 0) return { key: 'guide_status_pending', cls: 'dd-badge-amber', count: `${pendingCount}` };
+        return null;
+      }
+
+      function isProfileRelevant(vaccine, profile, ageDetails) {
+        if (!profile || !ageDetails) return false;
+        if (vaccine.sexSpecific === 'female' && profile.sex !== 'female') return false;
+        if (vaccine.pregnancyOnly) return Boolean(profile.pregnant);
+        return ageDetails.totalDays >= vaccine.minDays && ageDetails.totalDays <= vaccine.maxDays;
+      }
+
+      function renderMeta() {
+        const n = data.SCHEDULE_METADATA.national;
+        const a = data.SCHEDULE_METADATA.additional;
+        natMetaEl.innerHTML = `
+          <div><strong>${app.escapeHtml(app.t('guide_source_label'))}:</strong> ${app.escapeHtml(n.sourceName)} · <strong>${app.escapeHtml(app.t('guide_verified_label'))}:</strong> ${app.escapeHtml(n.lastVerified)}</div>
+          <div class="mt-0.5"><strong>${app.escapeHtml(app.t('guide_regional_label'))}:</strong> ${app.escapeHtml(n.regionalNote)}</div>
+        `;
+        addMetaEl.innerHTML = `
+          <div><strong>${app.escapeHtml(app.t('guide_source_label'))}:</strong> ${app.escapeHtml(a.sourceName)} · <strong>${app.escapeHtml(app.t('guide_verified_label'))}:</strong> ${app.escapeHtml(a.lastVerified)}</div>
+          <div class="mt-0.5">${app.escapeHtml(a.regionalNote)}</div>
+        `;
+      }
+
+      function renderBanner() {
+        const p = app.getProfile();
+        if (!p) {
+          bannerEl.innerHTML = `
+            <p class="text-sm text-[var(--dd-text-secondary)]">${app.escapeHtml(app.t('guide_personal_none'))}</p>
+            <a href="register.html" class="dd-btn dd-btn-primary dd-btn-sm">${app.escapeHtml(app.t('guide_add_profile_cta'))}</a>
+          `;
+        } else {
+          bannerEl.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="dd-badge dd-badge-blue">${app.escapeHtml(app.t('guide_personal_banner'))}</span>
+              <span class="text-sm font-semibold text-[var(--dd-navy)]">${app.escapeHtml(p.displayName || app.t('dash_anonymous'))}</span>
+              <span class="text-sm text-[var(--dd-text-muted)]">· ${app.escapeHtml(app.formatAge(p.dob))} · ${app.escapeHtml(p.district)}, ${app.escapeHtml(p.state)}</span>
+            </div>
+            <a href="register.html" class="dd-btn dd-btn-secondary dd-btn-sm">${app.escapeHtml(app.t('dash_edit_profile'))}</a>
+          `;
+        }
+      }
+
+      function renderTabs() {
+        const groups = ['all', ...data.AGE_GROUP_ORDER];
+        tabsEl.innerHTML = groups.map((g) => {
+          const label = g === 'all' ? app.t('guide_filter_all') : app.t('age_' + g);
+          return `<button type="button" class="dd-tab ${activeGroup === g ? 'active' : ''}" data-group="${g}" role="tab" aria-selected="${activeGroup === g}">${app.escapeHtml(label)}</button>`;
+        }).join('');
+        tabsEl.querySelectorAll('.dd-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeGroup = btn.getAttribute('data-group');
+            renderTabs();
+            renderCards();
+          });
+        });
+      }
+
+      function buildCard(v, profile, ageDetails) {
+        const tracker = getTrackerStatus(v);
+        const relevant = isProfileRelevant(v, profile, ageDetails);
+        return `
+          <article class="dd-card flex flex-col p-5 ${relevant ? 'border-[var(--dd-accent)]' : ''}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wide text-[var(--dd-accent)]">${app.escapeHtml(app.t('age_' + v.ageGroup))} · ${app.escapeHtml(v.ageLabel)}</div>
+                <h3 class="mt-1 text-base font-bold text-[var(--dd-navy)]">${app.escapeHtml(v.name)}</h3>
+              </div>
+              <span class="dd-badge dd-badge-slate">${v.dosesCount} ${app.escapeHtml(app.t('guide_doses_label'))}</span>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              ${relevant ? `<span class="dd-badge dd-badge-blue">${app.escapeHtml(app.t('guide_status_relevant'))}</span>` : ''}
+              ${tracker ? `<span class="dd-badge ${tracker.cls}">${app.escapeHtml(app.t(tracker.key))} (${tracker.count})</span>` : ''}
+              ${v.endemicOnly ? `<span class="dd-badge dd-badge-amber">${app.escapeHtml(app.t('guide_status_endemic'))}</span>` : ''}
+              ${v.category === 'additional' ? `<span class="dd-badge dd-badge-slate">${app.escapeHtml(app.t('guide_status_optional'))}</span>` : ''}
+            </div>
+
+            <dl class="mt-4 flex-1 space-y-2.5 text-sm">
+              <div>
+                <dt class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('guide_purpose_label'))}</dt>
+                <dd class="mt-0.5 text-[var(--dd-text-secondary)]">${app.escapeHtml(v.purpose)}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('guide_milestones_label'))}</dt>
+                <dd class="mt-0.5 text-[var(--dd-text-secondary)]">${app.escapeHtml(v.milestones.join(' · '))}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('guide_eligibility_label'))}</dt>
+                <dd class="mt-0.5 text-[var(--dd-text-secondary)]">${app.escapeHtml(v.eligibility)}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('guide_region_label'))}</dt>
+                <dd class="mt-0.5 text-xs text-[var(--dd-text-muted)]">${app.escapeHtml(v.regionalLimitation)}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 border-t border-[var(--dd-border)] pt-3.5 flex justify-end">
+              <a href="tracker.html?vaccine=${encodeURIComponent(v.id)}" class="dd-btn dd-btn-secondary dd-btn-sm">${app.escapeHtml(app.t('guide_log_btn'))}</a>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderCards() {
+        const profile = app.getProfile();
+        const ageDetails = profile ? app.calculateAgeDetails(profile.dob) : null;
+        const q = searchEl.value.trim().toLowerCase();
+
+        const matches = (v) => {
+          const groupOk = activeGroup === 'all' || v.ageGroup === activeGroup;
+          const qOk = !q || v.name.toLowerCase().includes(q) || v.purpose.toLowerCase().includes(q) || v.ageLabel.toLowerCase().includes(q);
+          return groupOk && qOk;
+        };
+
+        const natItems = data.NATIONAL_SCHEDULE.filter(matches);
+        const addItems = data.ADDITIONAL_VACCINES.filter(matches);
+
+        natGrid.innerHTML = natItems.length
+          ? natItems.map((v) => buildCard(v, profile, ageDetails)).join('')
+          : `<div class="dd-empty md:col-span-2"><p class="text-sm text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('guide_no_results'))}</p></div>`;
+
+        addGrid.innerHTML = addItems.length
+          ? addItems.map((v) => buildCard(v, profile, ageDetails)).join('')
+          : `<div class="dd-empty md:col-span-2"><p class="text-sm text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('guide_no_results'))}</p></div>`;
+      }
+
+      searchEl.addEventListener('input', renderCards);
+      window.addEventListener('dosedex:langchange', () => {
+        renderMeta();
+        renderBanner();
+        renderTabs();
+        renderCards();
+      });
+
+      renderMeta();
+      renderBanner();
+      renderTabs();
+      renderCards();
+    });
+  </script>
+</body>
+</html>

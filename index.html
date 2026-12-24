@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoseDex — Vaccination, Made Easier for Everyone.</title>
+  <meta name="description" content="Organise vaccination schedules, track doses, manage reminders, and find nearby vaccination centres with DoseDex — aligned with India's National Immunization Schedule." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="home">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="border-b border-[var(--dd-border)] bg-[var(--dd-surface)] py-12 md:py-16 lg:py-20">
+      <div class="dd-container grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="dd-hero-enter lg:col-span-5">
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-[var(--dd-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--dd-accent-soft-text)] dark:border-blue-800/60">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="hero_badge">Indian National Immunization Schedule Reference</span>
+          </div>
+
+          <h1 class="text-4xl font-extrabold tracking-tight text-[var(--dd-navy)] sm:text-5xl">
+            DoseDex
+          </h1>
+          <p class="mt-2 text-lg font-semibold text-[var(--dd-navy-2)] sm:text-xl" data-i18n="tagline">
+            Vaccination, Made Easy.
+          </p>
+          <p class="mt-4 max-w-xl text-base leading-relaxed text-[var(--dd-text-secondary)]" data-i18n="hero_intro">
+            Organise family vaccination schedules, track completed and pending doses, manage reminders, and locate nearby vaccination centres — all in one calm, trustworthy healthcare workspace.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="register.html" class="dd-btn dd-btn-primary">
+              <span data-i18n="hero_cta_start">Get Started</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="vaccinations.html" class="dd-btn dd-btn-secondary" data-i18n="hero_cta_explore">
+              Explore Vaccinations
+            </a>
+          </div>
+        </div>
+
+        <!-- 3-Image Vaccination Slider -->
+        <div class="dd-hero-enter-delay lg:col-span-7">
+          <div class="dd-slider" id="hero-slider" role="region" aria-roledescription="carousel" aria-label="Vaccination highlights" tabindex="0">
+            <div class="dd-slide active" data-slide="0">
+              <img src="images/slide1.png" alt="Healthcare worker wearing blue gloves preparing a vaccination for a young child with a cotton swab and syringe" data-i18n-alt="slide1_alt" />
+              <div class="dd-slide-caption">
+                <h2 class="text-base font-bold sm:text-lg" data-i18n="slide1_title">Gentle Childhood Immunisation Guidance</h2>
+                <p class="mt-0.5 text-xs text-slate-200 sm:text-sm" data-i18n="slide1_desc">Clear age-based milestones aligned with India's National Immunization Schedule.</p>
+              </div>
+            </div>
+
+            <div class="dd-slide" data-slide="1">
+              <img src="images/slide2.png" alt="Three glass vaccine vials neatly arranged behind a sterile medical syringe on a reflective blue surface" data-i18n-alt="slide2_alt" />
+              <div class="dd-slide-caption">
+                <h2 class="text-base font-bold sm:text-lg" data-i18n="slide2_title">Verified Reference, Clearly Organised</h2>
+                <p class="mt-0.5 text-xs text-slate-200 sm:text-sm" data-i18n="slide2_desc">Routine UIP vaccines separated transparently from optional private vaccines.</p>
+              </div>
+            </div>
+
+            <div class="dd-slide" data-slide="2">
+              <img src="images/slide3.png" alt="Gloved healthcare professional administering a vaccine injection into a patient's upper arm" data-i18n-alt="slide3_alt" />
+              <div class="dd-slide-caption">
+                <h2 class="text-base font-bold sm:text-lg" data-i18n="slide3_title">Track Every Dose &amp; Stay Prepared</h2>
+                <p class="mt-0.5 text-xs text-slate-200 sm:text-sm" data-i18n="slide3_desc">Keep local records, create timely reminders, and search nearby centres safely.</p>
+              </div>
+            </div>
+
+            <button type="button" class="dd-slider-arrow dd-slider-prev" id="slider-prev" aria-label="Previous slide" data-i18n-aria="slider_prev_aria">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="dd-slider-arrow dd-slider-next" id="slider-next" aria-label="Next slide" data-i18n-aria="slider_next_aria">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <div class="dd-slider-dots" role="tablist" aria-label="Slide selector">
+              <button type="button" class="dd-slider-dot active" data-dot="0" role="tab" aria-selected="true" aria-label="Go to slide 1"></button>
+              <button type="button" class="dd-slider-dot" data-dot="1" role="tab" aria-selected="false" aria-label="Go to slide 2"></button>
+              <button type="button" class="dd-slider-dot" data-dot="2" role="tab" aria-selected="false" aria-label="Go to slide 3"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Cards Section -->
+    <section class="py-14 md:py-18">
+      <div class="dd-container">
+        <div class="dd-reveal mx-auto mb-10 max-w-2xl text-center">
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--dd-accent)]" data-i18n="features_eyebrow">Platform Tools</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="features_title">Everything you need to stay organised</h2>
+          <p class="mt-2 text-sm text-[var(--dd-text-muted)] sm:text-base" data-i18n="features_subtitle">Practical tools designed for individuals, parents, and families to navigate immunisation milestones with clarity.</p>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Vaccination Guide -->
+          <article class="dd-card dd-card-hover dd-reveal flex flex-col p-6">
+            <div class="dd-icon-tile dd-tile-blue mb-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="feat_guide_title">Vaccination Guide</h3>
+            <p class="mt-2 flex-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="feat_guide_desc">Browse India's routine UIP schedule by age group with official source references and eligibility notes.</p>
+            <a href="vaccinations.html" class="dd-btn dd-btn-secondary dd-btn-sm mt-5 self-start" data-i18n="explore">Explore</a>
+          </article>
+
+          <!-- Immunisation Tracker -->
+          <article class="dd-card dd-card-hover dd-reveal flex flex-col p-6">
+            <div class="dd-icon-tile dd-tile-emerald mb-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="feat_tracker_title">Immunisation Tracker</h3>
+            <p class="mt-2 flex-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="feat_tracker_desc">Record completed and pending doses, prevent duplicates, edit dates, and track progress clearly.</p>
+            <a href="tracker.html" class="dd-btn dd-btn-secondary dd-btn-sm mt-5 self-start" data-i18n="explore">Explore</a>
+          </article>
+
+          <!-- Vaccination Centres -->
+          <article class="dd-card dd-card-hover dd-reveal flex flex-col p-6">
+            <div class="dd-icon-tile dd-tile-teal mb-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="feat_centres_title">Vaccination Centres</h3>
+            <p class="mt-2 flex-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="feat_centres_desc">Search by state, district, or locality — or use optional GPS lookup — to open verified Google Maps listings.</p>
+            <a href="centres.html" class="dd-btn dd-btn-secondary dd-btn-sm mt-5 self-start" data-i18n="explore">Explore</a>
+          </article>
+
+          <!-- Reminders -->
+          <article class="dd-card dd-card-hover dd-reveal flex flex-col p-6">
+            <div class="dd-icon-tile dd-tile-amber mb-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="feat_reminders_title">Reminders</h3>
+            <p class="mt-2 flex-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="feat_reminders_desc">Schedule dose alerts with flexible frequency and optional browser notifications while the tab is open.</p>
+            <a href="reminders.html" class="dd-btn dd-btn-secondary dd-btn-sm mt-5 self-start" data-i18n="explore">Explore</a>
+          </article>
+
+          <!-- Dashboard -->
+          <article class="dd-card dd-card-hover dd-reveal flex flex-col p-6">
+            <div class="dd-icon-tile dd-tile-violet mb-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="feat_dashboard_title">Dashboard</h3>
+            <p class="mt-2 flex-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="feat_dashboard_desc">View your calculated age, profile summary, recorded doses, upcoming reminders, and quick actions.</p>
+            <a href="dashboard.html" class="dd-btn dd-btn-secondary dd-btn-sm mt-5 self-start" data-i18n="explore">Explore</a>
+          </article>
+
+          <!-- Statistics -->
+          <article class="dd-card dd-card-hover dd-reveal flex flex-col p-6">
+            <div class="dd-icon-tile dd-tile-rose mb-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="feat_stats_title">Statistics</h3>
+            <p class="mt-2 flex-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="feat_stats_desc">Inspect transparent Chart.js visualisations built strictly from your genuine local DoseDex data.</p>
+            <a href="statistics.html" class="dd-btn dd-btn-secondary dd-btn-sm mt-5 self-start" data-i18n="explore">Explore</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why DoseDex -->
+    <section class="border-y border-[var(--dd-border)] bg-[var(--dd-surface)] py-14">
+      <div class="dd-container">
+        <div class="dd-reveal mb-9 max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--dd-accent)]" data-i18n="why_eyebrow">Why DoseDex?</p>
+          <h2 class="mt-1.5 text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="why_title">Built for clarity, accuracy, and privacy</h2>
+          <p class="mt-2 text-sm text-[var(--dd-text-muted)] sm:text-base" data-i18n="why_subtitle">DoseDex focuses on practical organisation and medically responsible guidance rather than cluttered medical jargon.</p>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-3">
+          <div class="dd-reveal rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-6">
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--dd-accent-soft)] text-[var(--dd-accent-soft-text)]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="why_1_title">India-First Medical Reference</h3>
+            <p class="mt-2 text-sm text-[var(--dd-text-secondary)]" data-i18n="why_1_desc">Schedules reference India's official MoHFW / NHM Universal Immunization Programme — never foreign calendars disguised as Indian guidance.</p>
+          </div>
+          <div class="dd-reveal rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-6">
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--dd-accent-soft)] text-[var(--dd-accent-soft-text)]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="why_2_title">Privacy by Design</h3>
+            <p class="mt-2 text-sm text-[var(--dd-text-secondary)]" data-i18n="why_2_desc">No mandatory passwords, emails, or hidden trackers. Your demonstration profile stays locally in your browser with one-click data clearing.</p>
+          </div>
+          <div class="dd-reveal rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-6">
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--dd-accent-soft)] text-[var(--dd-accent-soft-text)]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="why_3_title">Accessible &amp; Multilingual</h3>
+            <p class="mt-2 text-sm text-[var(--dd-text-secondary)]" data-i18n="why_3_desc">Full English, Hindi, and Telugu support with high-contrast dark mode, keyboard navigation, and reduced-motion respect.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works + Key Capabilities -->
+    <section class="py-14">
+      <div class="dd-container grid gap-10 lg:grid-cols-12">
+        <div class="dd-reveal lg:col-span-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--dd-accent)]" data-i18n="how_eyebrow">How It Works</p>
+          <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-[var(--dd-navy)] sm:text-3xl" data-i18n="how_title">Three simple steps to get started</h2>
+          <ol class="mt-6 space-y-4">
+            <li class="dd-card flex items-start gap-4 p-5">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3A8A] text-sm font-bold text-white dark:bg-[#3B82F6]">1</span>
+              <div>
+                <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="how_1_title">Create a Local Profile</h3>
+                <p class="mt-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="how_1_desc">Enter date of birth, relevant eligibility details, and location. No login or email required.</p>
+              </div>
+            </li>
+            <li class="dd-card flex items-start gap-4 p-5">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3A8A] text-sm font-bold text-white dark:bg-[#3B82F6]">2</span>
+              <div>
+                <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="how_2_title">Explore Your Schedule</h3>
+                <p class="mt-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="how_2_desc">Review age-relevant routine vaccines and clearly separated optional vaccines with source notes.</p>
+              </div>
+            </li>
+            <li class="dd-card flex items-start gap-4 p-5">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3A8A] text-sm font-bold text-white dark:bg-[#3B82F6]">3</span>
+              <div>
+                <h3 class="font-bold text-[var(--dd-navy)]" data-i18n="how_3_title">Track &amp; Set Reminders</h3>
+                <p class="mt-1 text-sm text-[var(--dd-text-secondary)]" data-i18n="how_3_desc">Log doses in the Tracker, schedule reminders, and locate centres via Google Maps.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="dd-reveal lg:col-span-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--dd-accent)]" data-i18n="key_eyebrow">Key Capabilities</p>
+          <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-[var(--dd-navy)] sm:text-3xl" data-i18n="key_title">Thoughtfully designed for families</h2>
+          <div class="dd-card mt-6 p-6">
+            <ul class="space-y-3.5 text-sm text-[var(--dd-text-secondary)]">
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 text-[var(--dd-success)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+                <span data-i18n="key_list_1">Dynamic dose dropdowns that update automatically for every selected vaccine</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 text-[var(--dd-success)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+                <span data-i18n="key_list_2">Cascading Indian State, District, and Locality dropdowns with manual fallback</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 text-[var(--dd-success)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+                <span data-i18n="key_list_3">Clear separation between free government UIP vaccines and optional private vaccines</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 text-[var(--dd-success)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+                <span data-i18n="key_list_4">Duplicate prevention across both vaccination records and active reminders</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 text-[var(--dd-success)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+                <span data-i18n="key_list_5">Honest browser-only storage and runtime-notification disclosures</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 text-[var(--dd-success)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+                <span data-i18n="key_list_6">Responsive layout optimised for mobile phones, tablets, laptops, and desktops</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Call to Action -->
+    <section class="pb-16 pt-2">
+      <div class="dd-container">
+        <div class="dd-reveal rounded-2xl bg-[#0F172A] px-6 py-10 text-center text-white shadow-lg dark:border dark:border-[var(--dd-border)] dark:bg-[#111827] md:px-12 md:py-12">
+          <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl" data-i18n="cta_title">Ready to organise your vaccination journey?</h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base" data-i18n="cta_desc">Create a local profile in under a minute and explore your personalised educational schedule.</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="register.html" class="dd-btn bg-[#3B82F6] text-white hover:bg-[#2563EB]" data-i18n="hero_cta_start">Get Started</a>
+            <a href="vaccinations.html" class="dd-btn border border-slate-500 bg-transparent text-white hover:bg-white/10" data-i18n="hero_cta_explore">Explore Vaccinations</a>
+          </div>
+          <p class="mx-auto mt-5 max-w-2xl text-xs text-slate-400" data-i18n="cta_disclaimer">DoseDex is an educational reference and local demonstration tool, not a substitute for professional medical advice.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const slider = document.getElementById('hero-slider');
+      const slides = Array.from(slider.querySelectorAll('.dd-slide'));
+      const dots = Array.from(slider.querySelectorAll('.dd-slider-dot'));
+      const prevBtn = document.getElementById('slider-prev');
+      const nextBtn = document.getElementById('slider-next');
+      let current = 0;
+      let timer = null;
+      let paused = false;
+
+      function goTo(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        dots.forEach((d, i) => {
+          const isAct = i === current;
+          d.classList.toggle('active', isAct);
+          d.setAttribute('aria-selected', String(isAct));
+        });
+      }
+
+      function startAuto() {
+        stopAuto();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        timer = setInterval(() => {
+          if (!paused) goTo(current + 1);
+        }, 3500);
+      }
+
+      function stopAuto() {
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+
+      prevBtn.addEventListener('click', () => { goTo(current - 1); startAuto(); });
+      nextBtn.addEventListener('click', () => { goTo(current + 1); startAuto(); });
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          goTo(Number(dot.getAttribute('data-dot')));
+          startAuto();
+        });
+      });
+
+      slider.addEventListener('mouseenter', () => { paused = true; });
+      slider.addEventListener('mouseleave', () => { paused = false; });
+      slider.addEventListener('focusin', () => { paused = true; });
+      slider.addEventListener('focusout', () => { paused = false; });
+      slider.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { goTo(current - 1); startAuto(); }
+        if (e.key === 'ArrowRight') { goTo(current + 1); startAuto(); }
+      });
+
+      startAuto();
+    })();
+  </script>
+</body>
+</html>

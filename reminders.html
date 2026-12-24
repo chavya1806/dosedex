@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reminders — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="reminders">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="rem_title">Reminders &amp; Notifications</h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="rem_subtitle">Organise vaccination reminders by date, time, and monthly or yearly frequency.</p>
+      </div>
+    </section>
+
+    <section class="py-10">
+      <div class="dd-container space-y-6">
+        <!-- Friendly Reminder Note -->
+        <div class="dd-notice dd-notice-info">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 shrink-0 text-[var(--dd-accent)]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <div>
+            <strong class="block font-bold" data-i18n="rem_honest_title">Notification Note</strong>
+            <span class="text-xs sm:text-sm" data-i18n="rem_honest_desc">Reminders trigger automatically while DoseDex is open in your browser. Please check your schedule regularly if you close the browser.</span>
+          </div>
+        </div>
+
+        <!-- Notification Permission Card -->
+        <div class="dd-card flex flex-wrap items-center justify-between gap-4 p-5">
+          <div class="flex items-start gap-3.5">
+            <div class="dd-icon-tile dd-tile-amber">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-[var(--dd-navy)]" data-i18n="rem_perm_title">Browser Notification Permission</h2>
+              <p id="perm-status" class="mt-1 text-sm font-medium text-[var(--dd-text-secondary)]"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="enable-notif-btn" class="dd-btn dd-btn-primary dd-btn-sm" data-i18n="rem_perm_btn">Enable Notifications</button>
+            <button type="button" id="check-now-btn" class="dd-btn dd-btn-secondary dd-btn-sm" data-i18n="rem_perm_check_btn">Check Due Reminders Now</button>
+          </div>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-12">
+          <!-- Create Reminder Form -->
+          <div class="lg:col-span-5">
+            <form id="reminder-form" class="dd-card space-y-4 p-6" novalidate>
+              <h2 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="rem_form_title">Create Reminder</h2>
+              <div id="rem-feedback" class="hidden" role="alert"></div>
+
+              <div>
+                <label for="r-vaccine" class="dd-label" data-i18n="rem_vaccine_label">Vaccine Name</label>
+                <select id="r-vaccine" class="dd-select" required></select>
+              </div>
+
+              <div>
+                <label for="r-dose" class="dd-label" data-i18n="rem_dose_label">Dose</label>
+                <select id="r-dose" class="dd-select" disabled required></select>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="r-date" class="dd-label" data-i18n="rem_date_label">Reminder Date</label>
+                  <input id="r-date" type="date" class="dd-input" required />
+                </div>
+                <div>
+                  <label for="r-time" class="dd-label" data-i18n="rem_time_label">Reminder Time</label>
+                  <input id="r-time" type="time" class="dd-input" required />
+                </div>
+              </div>
+
+              <div>
+                <label for="r-freq" class="dd-label" data-i18n="rem_freq_label">Frequency</label>
+                <select id="r-freq" class="dd-select">
+                  <option value="monthly" data-i18n="rem_freq_monthly">Monthly</option>
+                  <option value="yearly" data-i18n="rem_freq_yearly">Yearly</option>
+                </select>
+              </div>
+
+              <button type="submit" class="dd-btn dd-btn-primary w-full" data-i18n="rem_create_btn">Save Reminder</button>
+            </form>
+          </div>
+
+          <!-- Reminders List -->
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="rem_list_title">Scheduled Reminders</h2>
+            <div id="reminders-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const data = window.DoseDexData;
+      const notif = window.DoseDexNotifications;
+
+      const permStatusEl = document.getElementById('perm-status');
+      const enableBtn = document.getElementById('enable-notif-btn');
+      const checkBtn = document.getElementById('check-now-btn');
+      const form = document.getElementById('reminder-form');
+      const vaccineEl = document.getElementById('r-vaccine');
+      const doseEl = document.getElementById('r-dose');
+      const dateEl = document.getElementById('r-date');
+      const timeEl = document.getElementById('r-time');
+      const freqEl = document.getElementById('r-freq');
+      const feedbackEl = document.getElementById('rem-feedback');
+      const listEl = document.getElementById('reminders-list');
+
+      // Defaults
+      const todayIso = new Date().toISOString().split('T')[0];
+      dateEl.value = todayIso;
+      timeEl.value = '09:00';
+
+      const binder = app.bindVaccineDoseDropdowns(vaccineEl, doseEl, '', '');
+
+      function renderPermStatus() {
+        const status = notif.getPermissionStatus();
+        const keyMap = {
+          default: 'rem_perm_status_default',
+          granted: 'rem_perm_status_granted',
+          denied: 'rem_perm_status_denied',
+          unsupported: 'rem_perm_status_unsupported',
+          insecure: 'rem_perm_status_insecure'
+        };
+        permStatusEl.textContent = app.t(keyMap[status] || 'rem_perm_status_default');
+        enableBtn.disabled = status === 'granted';
+      }
+
+      enableBtn.addEventListener('click', async () => {
+        const result = await notif.requestPermission();
+        renderPermStatus();
+        if (result === 'granted') {
+          app.showToast(app.t('rem_perm_enabled_toast'), 'success');
+        } else if (result === 'denied') {
+          app.showToast(app.t('rem_perm_denied_toast'), 'warning');
+        } else if (result === 'insecure') {
+          app.showToast(app.t('rem_perm_insecure_toast'), 'warning');
+        } else if (result === 'unsupported') {
+          app.showToast(app.t('rem_perm_unsupported_toast'), 'warning');
+        } else {
+          app.showToast(app.t('rem_perm_status_default'), 'info');
+        }
+      });
+
+      checkBtn.addEventListener('click', () => {
+        notif.checkDueReminders();
+        app.showToast(app.t('rem_checked_msg'), 'info');
+      });
+
+      function setFeedback(msg, type) {
+        feedbackEl.className = `dd-notice dd-notice-${type} text-xs`;
+        feedbackEl.textContent = msg;
+      }
+
+      function renderReminders() {
+        const list = app.getReminders()
+          .slice()
+          .sort((a, b) => {
+            if (Boolean(a.completed) !== Boolean(b.completed)) return a.completed ? 1 : -1;
+            return `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`);
+          });
+
+        if (list.length === 0) {
+          listEl.innerHTML = `
+            <div class="dd-empty">
+              <div class="dd-icon-tile dd-tile-amber mx-auto mb-3">
+                ${app.getSvgIcon('bell', 24)}
+              </div>
+              <h3 class="text-base font-bold text-[var(--dd-navy)]">${app.escapeHtml(app.t('rem_empty_title'))}</h3>
+              <p class="mx-auto mt-1 max-w-sm text-sm text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('rem_empty_desc'))}</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = `<div class="space-y-3">${list.map((rem) => `
+          <article class="dd-card p-4 sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-bold text-[var(--dd-navy)]">${app.escapeHtml(rem.vaccineName)}</h3>
+                  <span class="dd-badge ${rem.completed ? 'dd-badge-green' : 'dd-badge-blue'}">
+                    ${app.escapeHtml(app.t(rem.completed ? 'rem_completed_badge' : 'rem_upcoming_badge'))}
+                  </span>
+                </div>
+                <p class="mt-1 text-sm text-[var(--dd-text-secondary)]">${app.escapeHtml(rem.dose)}</p>
+                <div class="mt-2 flex flex-wrap gap-2 text-xs text-[var(--dd-text-muted)]">
+                  <span class="dd-badge dd-badge-slate">${app.escapeHtml(app.formatDisplayDate(rem.date))}</span>
+                  <span class="dd-badge dd-badge-slate">${app.escapeHtml(rem.time)}</span>
+                  <span class="dd-badge dd-badge-amber">${app.escapeHtml(app.t('rem_freq_' + (rem.frequency === 'yearly' ? 'yearly' : 'monthly')))}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${!rem.completed ? `<button type="button" class="dd-btn dd-btn-success dd-btn-sm" data-action="done" data-id="${app.escapeHtml(rem.id)}">${app.escapeHtml(app.t('rem_mark_done'))}</button>` : ''}
+                <button type="button" class="dd-btn dd-btn-danger dd-btn-sm" data-action="delete" data-id="${app.escapeHtml(rem.id)}">${app.escapeHtml(app.t('delete'))}</button>
+              </div>
+            </div>
+          </article>
+        `).join('')}</div>`;
+
+        listEl.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const action = btn.getAttribute('data-action');
+            const items = app.getReminders();
+            const idx = items.findIndex((r) => r.id === id);
+            if (idx === -1) return;
+
+            if (action === 'done') {
+              items[idx].completed = true;
+              items[idx].completedAt = new Date().toISOString();
+              app.saveReminders(items);
+              app.showToast(app.t('rem_done_msg'), 'success');
+              renderReminders();
+            } else if (action === 'delete') {
+              if (!window.confirm(app.t('rem_delete_confirm'))) return;
+              items.splice(idx, 1);
+              app.saveReminders(items);
+              app.showToast(app.t('rem_deleted_msg'), 'info');
+              renderReminders();
+            }
+          });
+        });
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        feedbackEl.className = 'hidden';
+
+        const vaccineId = vaccineEl.value;
+        const dose = doseEl.value;
+        const dateVal = dateEl.value;
+        const timeVal = timeEl.value;
+        const frequency = freqEl.value === 'yearly' ? 'yearly' : 'monthly';
+
+        if (!vaccineId || !dose || !dateVal || !timeVal) {
+          setFeedback(app.t('rem_err_fields'), 'danger');
+          return;
+        }
+
+        const vObj = data.ALL_VACCINES.find((v) => v.id === vaccineId);
+        if (!vObj) {
+          setFeedback(app.t('rem_err_fields'), 'danger');
+          return;
+        }
+
+        const reminders = app.getReminders();
+        const dup = reminders.find(
+          (r) => !r.completed && r.vaccineId === vaccineId && r.dose === dose
+        );
+        if (dup) {
+          setFeedback(app.t('rem_dup_error'), 'warning');
+          return;
+        }
+
+        reminders.push({
+          id: app.generateId('rem'),
+          vaccineId,
+          vaccineName: vObj.name,
+          dose,
+          date: dateVal,
+          time: timeVal,
+          frequency,
+          completed: false,
+          createdAt: new Date().toISOString()
+        });
+
+        app.saveReminders(reminders);
+        app.showToast(app.t('rem_added_msg'), 'success');
+        binder.setSelection('', '');
+        dateEl.value = todayIso;
+        renderReminders();
+      });
+
+      window.addEventListener('dosedex:langchange', () => {
+        renderPermStatus();
+        renderReminders();
+      });
+
+      renderPermStatus();
+      renderReminders();
+    });
+  </script>
+</body>
+</html>

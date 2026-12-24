@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Immunisation Tracker — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="tracker">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="tracker_title">Immunisation Tracker</h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="tracker_subtitle">Maintain a personal local log of completed and pending vaccination doses.</p>
+      </div>
+    </section>
+
+    <section class="py-10">
+      <div class="dd-container grid gap-8 lg:grid-cols-12">
+        <!-- Add / Edit Record Form -->
+        <div class="lg:col-span-4">
+          <form id="tracker-form" class="dd-card space-y-4 p-6" novalidate>
+            <h2 id="tracker-form-heading" class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="tracker_form_title">Add Vaccination Record</h2>
+
+            <div id="tracker-feedback" class="hidden" role="alert"></div>
+
+            <div>
+              <label for="t-vaccine" class="dd-label" data-i18n="tracker_vaccine_label">Vaccine Name</label>
+              <select id="t-vaccine" class="dd-select" required></select>
+            </div>
+
+            <div>
+              <label for="t-dose" class="dd-label" data-i18n="tracker_dose_label">Dose</label>
+              <select id="t-dose" class="dd-select" disabled required></select>
+            </div>
+
+            <div>
+              <label for="t-date" class="dd-label" data-i18n="tracker_date_label">Vaccination Date</label>
+              <input id="t-date" type="date" class="dd-input" required />
+            </div>
+
+            <div>
+              <label for="t-status" class="dd-label" data-i18n="tracker_status_label">Status</label>
+              <select id="t-status" class="dd-select">
+                <option value="completed" data-i18n="tracker_status_completed">Completed</option>
+                <option value="pending" data-i18n="tracker_status_pending">Pending</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="submit" id="t-submit-btn" class="dd-btn dd-btn-primary flex-1" data-i18n="tracker_add_btn">Add Record</button>
+              <button type="button" id="t-cancel-edit" class="dd-btn dd-btn-secondary hidden" data-i18n="tracker_cancel_edit">Cancel Edit</button>
+            </div>
+          </form>
+
+          <!-- Progress Card -->
+          <div class="dd-card mt-6 p-5">
+            <div class="mb-2 flex items-center justify-between text-sm">
+              <span class="font-bold text-[var(--dd-navy)]" data-i18n="tracker_progress_label">Overall Tracker Completion</span>
+              <span id="t-progress-pct" class="font-bold text-[var(--dd-accent-soft-text)]">0%</span>
+            </div>
+            <div class="dd-progress-track">
+              <div id="t-progress-bar" class="dd-progress-fill" style="width:0%"></div>
+            </div>
+            <div id="t-progress-counts" class="mt-2.5 flex justify-between text-xs text-[var(--dd-text-muted)]"></div>
+          </div>
+        </div>
+
+        <!-- Records List -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="tracker_list_title">Your Vaccination Records</h2>
+            <div class="dd-tabs" id="t-filter-tabs" role="tablist">
+              <button type="button" class="dd-tab active" data-filter="all" role="tab" aria-selected="true" data-i18n="tracker_filter_all">All</button>
+              <button type="button" class="dd-tab" data-filter="completed" role="tab" aria-selected="false" data-i18n="tracker_status_completed">Completed</button>
+              <button type="button" class="dd-tab" data-filter="pending" role="tab" aria-selected="false" data-i18n="tracker_status_pending">Pending</button>
+            </div>
+          </div>
+
+          <div id="records-container"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const data = window.DoseDexData;
+      const form = document.getElementById('tracker-form');
+      const headingEl = document.getElementById('tracker-form-heading');
+      const vaccineEl = document.getElementById('t-vaccine');
+      const doseEl = document.getElementById('t-dose');
+      const dateEl = document.getElementById('t-date');
+      const statusEl = document.getElementById('t-status');
+      const submitBtn = document.getElementById('t-submit-btn');
+      const cancelEditBtn = document.getElementById('t-cancel-edit');
+      const feedbackEl = document.getElementById('tracker-feedback');
+      const recordsContainer = document.getElementById('records-container');
+      const filterTabs = document.getElementById('t-filter-tabs');
+
+      let editingId = null;
+      let activeFilter = 'all';
+
+      // Default date to today
+      const todayIso = new Date().toISOString().split('T')[0];
+      dateEl.value = todayIso;
+
+      // Pre-select vaccine from query param if coming from Vaccination Guide
+      const params = new URLSearchParams(window.location.search);
+      const preVaccine = params.get('vaccine') || '';
+
+      const binder = app.bindVaccineDoseDropdowns(vaccineEl, doseEl, preVaccine, '');
+
+      function setFeedback(message, type) {
+        feedbackEl.className = `dd-notice dd-notice-${type} text-xs`;
+        feedbackEl.textContent = message;
+      }
+
+      function clearFeedback() {
+        feedbackEl.className = 'hidden';
+        feedbackEl.textContent = '';
+      }
+
+      function resetFormMode() {
+        editingId = null;
+        headingEl.setAttribute('data-i18n', 'tracker_form_title');
+        headingEl.textContent = app.t('tracker_form_title');
+        submitBtn.setAttribute('data-i18n', 'tracker_add_btn');
+        submitBtn.textContent = app.t('tracker_add_btn');
+        cancelEditBtn.classList.add('hidden');
+        binder.setSelection('', '');
+        dateEl.value = todayIso;
+        statusEl.value = 'completed';
+      }
+
+      function startEdit(rec) {
+        clearFeedback();
+        editingId = rec.id;
+        headingEl.setAttribute('data-i18n', 'tracker_form_edit_title');
+        headingEl.textContent = app.t('tracker_form_edit_title');
+        submitBtn.setAttribute('data-i18n', 'tracker_update_btn');
+        submitBtn.textContent = app.t('tracker_update_btn');
+        cancelEditBtn.classList.remove('hidden');
+        binder.setSelection(rec.vaccineId, rec.dose);
+        dateEl.value = rec.date;
+        statusEl.value = rec.status;
+        vaccineEl.focus();
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function renderProgress(allRecords) {
+        const total = allRecords.length;
+        const completed = allRecords.filter((r) => r.status === 'completed').length;
+        const pending = total - completed;
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        document.getElementById('t-progress-pct').textContent = `${pct}%`;
+        document.getElementById('t-progress-bar').style.width = `${pct}%`;
+        document.getElementById('t-progress-counts').innerHTML = `
+          <span>${app.escapeHtml(app.t('tracker_status_completed'))}: <strong>${completed}</strong></span>
+          <span>${app.escapeHtml(app.t('tracker_status_pending'))}: <strong>${pending}</strong></span>
+        `;
+      }
+
+      function renderRecords() {
+        const all = app.getRecords();
+        renderProgress(all);
+
+        const filtered = all
+          .filter((r) => activeFilter === 'all' || r.status === activeFilter)
+          .slice()
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        if (filtered.length === 0) {
+          recordsContainer.innerHTML = `
+            <div class="dd-empty">
+              <div class="dd-icon-tile dd-tile-emerald mx-auto mb-3">
+                ${app.getSvgIcon('check', 24)}
+              </div>
+              <h3 class="text-base font-bold text-[var(--dd-navy)]">${app.escapeHtml(app.t('tracker_empty_title'))}</h3>
+              <p class="mx-auto mt-1 max-w-md text-sm text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('tracker_empty_desc'))}</p>
+            </div>
+          `;
+          return;
+        }
+
+        recordsContainer.innerHTML = `
+          <div class="dd-table-wrap">
+            <table class="dd-table">
+              <thead>
+                <tr>
+                  <th>${app.escapeHtml(app.t('tracker_col_vaccine'))}</th>
+                  <th>${app.escapeHtml(app.t('tracker_col_dose'))}</th>
+                  <th>${app.escapeHtml(app.t('tracker_col_date'))}</th>
+                  <th>${app.escapeHtml(app.t('tracker_col_status'))}</th>
+                  <th style="text-align:right;">${app.escapeHtml(app.t('tracker_col_actions'))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((rec) => {
+                  const isDone = rec.status === 'completed';
+                  return `
+                    <tr>
+                      <td class="font-semibold text-[var(--dd-navy)]">${app.escapeHtml(rec.vaccineName)}</td>
+                      <td>${app.escapeHtml(rec.dose)}</td>
+                      <td class="whitespace-nowrap">${app.escapeHtml(app.formatDisplayDate(rec.date))}</td>
+                      <td>
+                        <span class="dd-badge ${isDone ? 'dd-badge-green' : 'dd-badge-amber'}">
+                          ${app.escapeHtml(app.t(isDone ? 'tracker_status_completed' : 'tracker_status_pending'))}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="flex flex-wrap justify-end gap-1.5">
+                          ${!isDone ? `<button type="button" class="dd-btn dd-btn-success dd-btn-sm" data-action="done" data-id="${app.escapeHtml(rec.id)}">${app.escapeHtml(app.t('tracker_mark_done'))}</button>` : ''}
+                          <button type="button" class="dd-btn dd-btn-secondary dd-btn-sm" data-action="edit" data-id="${app.escapeHtml(rec.id)}">${app.escapeHtml(app.t('edit'))}</button>
+                          <button type="button" class="dd-btn dd-btn-danger dd-btn-sm" data-action="delete" data-id="${app.escapeHtml(rec.id)}">${app.escapeHtml(app.t('delete'))}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        recordsContainer.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const action = btn.getAttribute('data-action');
+            const records = app.getRecords();
+            const idx = records.findIndex((r) => r.id === id);
+            if (idx === -1) return;
+
+            if (action === 'done') {
+              records[idx].status = 'completed';
+              records[idx].updatedAt = new Date().toISOString();
+              app.saveRecords(records);
+              app.showToast(app.t('tracker_updated_msg'), 'success');
+              renderRecords();
+            } else if (action === 'edit') {
+              startEdit(records[idx]);
+            } else if (action === 'delete') {
+              if (!window.confirm(app.t('tracker_delete_confirm'))) return;
+              records.splice(idx, 1);
+              app.saveRecords(records);
+              if (editingId === id) resetFormMode();
+              app.showToast(app.t('tracker_deleted_msg'), 'info');
+              renderRecords();
+            }
+          });
+        });
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearFeedback();
+
+        const vaccineId = vaccineEl.value;
+        const dose = doseEl.value;
+        const dateVal = dateEl.value;
+        const status = statusEl.value;
+
+        if (!vaccineId || !dose || !dateVal) {
+          setFeedback(app.t('tracker_err_fields'), 'danger');
+          return;
+        }
+
+        const vaccineObj = data.ALL_VACCINES.find((v) => v.id === vaccineId);
+        if (!vaccineObj) {
+          setFeedback(app.t('tracker_err_fields'), 'danger');
+          return;
+        }
+
+        const records = app.getRecords();
+        const duplicate = records.find(
+          (r) => r.vaccineId === vaccineId && r.dose === dose && r.id !== editingId
+        );
+        if (duplicate) {
+          setFeedback(app.t('tracker_dup_error'), 'warning');
+          return;
+        }
+
+        if (editingId) {
+          const idx = records.findIndex((r) => r.id === editingId);
+          if (idx !== -1) {
+            records[idx] = {
+              ...records[idx],
+              vaccineId,
+              vaccineName: vaccineObj.name,
+              dose,
+              date: dateVal,
+              status,
+              updatedAt: new Date().toISOString()
+            };
+          }
+          app.saveRecords(records);
+          app.showToast(app.t('tracker_updated_msg'), 'success');
+          resetFormMode();
+        } else {
+          records.push({
+            id: app.generateId('rec'),
+            vaccineId,
+            vaccineName: vaccineObj.name,
+            dose,
+            date: dateVal,
+            status,
+            createdAt: new Date().toISOString()
+          });
+          app.saveRecords(records);
+          app.showToast(app.t('tracker_added_msg'), 'success');
+          binder.setSelection('', '');
+          dateEl.value = todayIso;
+        }
+
+        renderRecords();
+      });
+
+      cancelEditBtn.addEventListener('click', () => {
+        clearFeedback();
+        resetFormMode();
+      });
+
+      filterTabs.querySelectorAll('.dd-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.getAttribute('data-filter');
+          filterTabs.querySelectorAll('.dd-tab').forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle('active', act);
+            t.setAttribute('aria-selected', String(act));
+          });
+          renderRecords();
+        });
+      });
+
+      window.addEventListener('dosedex:langchange', renderRecords);
+      renderRecords();
+    });
+  </script>
+</body>
+</html>

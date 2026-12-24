@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaccination Centres — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="centres">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="centres_title">Find Vaccination Centres</h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="centres_subtitle">Provide your location to see vaccination centres around your area.</p>
+      </div>
+    </section>
+
+    <section class="py-10">
+      <div class="dd-container max-w-3xl space-y-6">
+        <!-- Single Simple Location Card -->
+        <form id="centre-search-form" class="dd-card space-y-5 p-6 md:p-8" novalidate>
+          <div class="flex items-center gap-3">
+            <div class="dd-icon-tile dd-tile-teal">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-[var(--dd-navy)]" data-i18n="centres_manual_title">Your Location</h2>
+              <p class="text-xs text-[var(--dd-text-muted)]" data-i18n="centres_honesty_note">Enter your area or share your location to view nearby vaccination centres on Google Maps.</p>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-state" class="dd-label" data-i18n="reg_state_label">State / Union Territory</label>
+              <select id="c-state" class="dd-select" required></select>
+            </div>
+            <div>
+              <label for="c-district" class="dd-label" data-i18n="reg_district_label">District</label>
+              <select id="c-district" class="dd-select" disabled required></select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-locality" class="dd-label" data-i18n="reg_locality_label">Locality / Area</label>
+              <select id="c-locality" class="dd-select" disabled></select>
+            </div>
+            <div id="c-manual-wrap" class="hidden">
+              <label for="c-manual" class="dd-label" data-i18n="reg_locality_manual_label">Manual Locality Name</label>
+              <input id="c-manual" type="text" class="dd-input" placeholder="Type your town, village, or area" data-i18n-placeholder="reg_locality_manual_placeholder" />
+            </div>
+          </div>
+
+          <div id="c-error" class="dd-field-error hidden"></div>
+          <div id="gps-status" class="text-xs font-medium text-[var(--dd-text-muted)]" role="status" aria-live="polite"></div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="submit" class="dd-btn dd-btn-primary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span data-i18n="centres_search_btn">Show Nearby Centres</span>
+            </button>
+            <button type="button" id="gps-btn" class="dd-btn dd-btn-secondary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span data-i18n="centres_gps_btn">Use My Location</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Single Clean Results Card -->
+        <div class="dd-card p-6">
+          <h2 class="mb-4 text-lg font-bold text-[var(--dd-navy)]" data-i18n="centres_results_title">Vaccination Centres Near You</h2>
+          <div id="centres-results">
+            <div class="dd-empty py-8">
+              <p class="text-sm text-[var(--dd-text-muted)]" data-i18n="centres_empty">Provide your location above to view nearby vaccination centres.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const profile = app.getProfile();
+      const form = document.getElementById('centre-search-form');
+      const stateEl = document.getElementById('c-state');
+      const districtEl = document.getElementById('c-district');
+      const localityEl = document.getElementById('c-locality');
+      const manualWrap = document.getElementById('c-manual-wrap');
+      const manualInput = document.getElementById('c-manual');
+      const errEl = document.getElementById('c-error');
+      const gpsBtn = document.getElementById('gps-btn');
+      const gpsStatus = document.getElementById('gps-status');
+      const resultsEl = document.getElementById('centres-results');
+
+      app.bindLocationDropdowns({
+        stateEl,
+        districtEl,
+        localityEl,
+        manualWrapEl: manualWrap,
+        manualInputEl: manualInput,
+        initialState: profile ? profile.state : '',
+        initialDistrict: profile ? profile.district : '',
+        initialLocality: profile ? profile.locality : '',
+        initialManual: profile ? Boolean(profile.isManualLocality) : false
+      });
+
+      function showSingleResult(label, query) {
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        resultsEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-5">
+            <div class="flex items-start gap-3.5">
+              <div class="dd-icon-tile dd-tile-teal">
+                ${app.getSvgIcon('pin', 22)}
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-[var(--dd-navy)]">${app.escapeHtml(label)}</h3>
+                <p class="mt-0.5 text-sm text-[var(--dd-text-secondary)]">${app.escapeHtml(query)}</p>
+              </div>
+            </div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="dd-btn dd-btn-primary">
+              <span>${app.escapeHtml(app.t('centres_open_maps'))}</span>
+              ${app.getSvgIcon('external', 15)}
+            </a>
+          </div>
+        `;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        const st = stateEl.value;
+        const dist = districtEl.value;
+        if (!st || !dist) {
+          errEl.textContent = app.t('centres_err_location');
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const loc = localityEl.value === '__manual__' ? manualInput.value.trim() : localityEl.value;
+        const place = [loc, dist, st, 'India'].filter(Boolean).join(', ');
+        showSingleResult(place, `vaccination centres near ${place}`);
+      });
+
+      gpsBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          gpsStatus.textContent = app.t('centres_gps_unsupported');
+          return;
+        }
+        gpsStatus.textContent = app.t('centres_gps_loading');
+        gpsBtn.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            gpsBtn.disabled = false;
+            const lat = pos.coords.latitude.toFixed(5);
+            const lng = pos.coords.longitude.toFixed(5);
+            gpsStatus.textContent = app.t('centres_gps_ready');
+            showSingleResult(app.t('centres_results_title'), `vaccination centres near ${lat},${lng}`);
+          },
+          () => {
+            gpsBtn.disabled = false;
+            gpsStatus.textContent = app.t('centres_gps_denied');
+            app.showToast(app.t('centres_gps_denied'), 'warning');
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
+      });
+    });
+  </script>
+</body>
+</html>

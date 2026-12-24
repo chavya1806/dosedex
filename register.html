@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — DoseDex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dosedex_v2_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        var l = localStorage.getItem('dosedex_v2_lang');
+        if (l === 'hi' || l === 'te' || l === 'en') document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="register">
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="dd-page-header">
+      <div class="dd-container">
+        <h1 class="text-3xl font-extrabold tracking-tight text-[var(--dd-navy)]" data-i18n="reg_title">Local Profile Registration</h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--dd-text-secondary)] sm:text-base" data-i18n="reg_subtitle">Create a demonstration profile stored strictly in your browser. No username, password, or email is required.</p>
+      </div>
+    </section>
+
+    <section class="py-10">
+      <div class="dd-container grid gap-8 lg:grid-cols-12">
+        <!-- Form Column -->
+        <div class="lg:col-span-8">
+          <div class="dd-notice dd-notice-info mb-6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 shrink-0 text-[var(--dd-accent)]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <p data-i18n="reg_privacy_note">Your profile stays safely on this device and is never shared with anyone.</p>
+          </div>
+
+          <form id="register-form" class="dd-card space-y-6 p-6 md:p-8" novalidate>
+            <div id="reg-feedback" class="hidden" role="status" aria-live="polite"></div>
+
+            <!-- Optional Display Name -->
+            <div>
+              <label for="display-name" class="dd-label" data-i18n="reg_name_label">Display Name (Optional)</label>
+              <input id="display-name" type="text" class="dd-input" maxlength="60" placeholder="e.g., Arjun or Family Member" data-i18n-placeholder="reg_name_placeholder" />
+              <p class="dd-help" data-i18n="reg_name_help">Optional label used only to greet you on your local dashboard.</p>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <!-- Date of Birth -->
+              <div>
+                <label for="dob" class="dd-label">
+                  <span data-i18n="reg_dob_label">Date of Birth</span>
+                  <span class="text-[var(--dd-danger)]" aria-hidden="true">*</span>
+                </label>
+                <input id="dob" type="date" class="dd-input" required />
+                <p class="dd-help" data-i18n="reg_dob_help">Used solely to calculate age and highlight relevant vaccination schedule milestones.</p>
+                <span id="err-dob" class="dd-field-error hidden"></span>
+              </div>
+
+              <!-- Sex -->
+              <div>
+                <label for="sex" class="dd-label">
+                  <span data-i18n="reg_sex_label">Sex (Relevant for schedule eligibility)</span>
+                  <span class="text-[var(--dd-danger)]" aria-hidden="true">*</span>
+                </label>
+                <select id="sex" class="dd-select" required>
+                  <option value="" data-i18n="reg_sex_select">Select option</option>
+                  <option value="female" data-i18n="reg_sex_female">Female</option>
+                  <option value="male" data-i18n="reg_sex_male">Male</option>
+                  <option value="other" data-i18n="reg_sex_other">Other / Prefer not to say</option>
+                </select>
+                <p class="dd-help" data-i18n="reg_sex_help">Used only to highlight sex-specific schedule items such as the national HPV cohort for 14-year-old girls.</p>
+                <span id="err-sex" class="dd-field-error hidden"></span>
+              </div>
+            </div>
+
+            <!-- Optional Pregnancy Question (shown for female, other, or prefer not to say) -->
+            <div id="pregnancy-wrap" class="hidden rounded-xl border border-[var(--dd-border)] bg-[var(--dd-bg)] p-4">
+              <div class="mb-2 flex items-center gap-2">
+                <span class="dd-badge dd-badge-blue" data-i18n="optional_label">Optional</span>
+                <h2 class="text-sm font-bold text-[var(--dd-navy)]" data-i18n="reg_preg_title">Optional Pregnancy Status</h2>
+              </div>
+              <p class="mb-3 text-xs leading-relaxed text-[var(--dd-text-secondary)]" data-i18n="reg_preg_explain">Shown only for female or non-binary/unspecified profiles because the Indian schedule includes maternal Td vaccines during antenatal care. Leaving this unselected is completely fine.</p>
+              <label for="pregnancy-status" class="dd-label" data-i18n="reg_preg_label">Currently pregnant? (Optional)</label>
+              <select id="pregnancy-status" class="dd-select">
+                <option value="no" data-i18n="reg_preg_no">No / Not applicable</option>
+                <option value="yes" data-i18n="reg_preg_yes">Yes — show pregnancy Td schedule notes</option>
+                <option value="unsure" data-i18n="reg_preg_unsure">Prefer not to say</option>
+              </select>
+            </div>
+
+            <!-- Location Details -->
+            <div class="border-t border-[var(--dd-border)] pt-6">
+              <h2 class="text-base font-bold text-[var(--dd-navy)]" data-i18n="reg_loc_heading">Location Details</h2>
+              <p class="mt-1 mb-4 text-xs text-[var(--dd-text-muted)]" data-i18n="reg_loc_note">Dropdowns include a curated subset of real Indian States, Districts, and Localities. Select "Enter locality manually" if yours is not listed.</p>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="state" class="dd-label">
+                    <span data-i18n="reg_state_label">State / Union Territory</span>
+                    <span class="text-[var(--dd-danger)]" aria-hidden="true">*</span>
+                  </label>
+                  <select id="state" class="dd-select" required></select>
+                  <span id="err-state" class="dd-field-error hidden"></span>
+                </div>
+
+                <div>
+                  <label for="district" class="dd-label">
+                    <span data-i18n="reg_district_label">District</span>
+                    <span class="text-[var(--dd-danger)]" aria-hidden="true">*</span>
+                  </label>
+                  <select id="district" class="dd-select" disabled required></select>
+                  <span id="err-district" class="dd-field-error hidden"></span>
+                </div>
+              </div>
+
+              <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="locality" class="dd-label">
+                    <span data-i18n="reg_locality_label">Locality / Area</span>
+                    <span class="text-[var(--dd-danger)]" aria-hidden="true">*</span>
+                  </label>
+                  <select id="locality" class="dd-select" disabled required></select>
+                  <span id="err-locality" class="dd-field-error hidden"></span>
+                </div>
+
+                <div id="manual-locality-wrap" class="hidden">
+                  <label for="manual-locality" class="dd-label">
+                    <span data-i18n="reg_locality_manual_label">Manual Locality Name</span>
+                    <span class="text-[var(--dd-danger)]" aria-hidden="true">*</span>
+                  </label>
+                  <input id="manual-locality" type="text" class="dd-input" maxlength="80" placeholder="Type your town, village, or area" data-i18n-placeholder="reg_locality_manual_placeholder" />
+                  <span id="err-manual-locality" class="dd-field-error hidden"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 border-t border-[var(--dd-border)] pt-5">
+              <button type="submit" id="save-btn" class="dd-btn dd-btn-primary" data-i18n="reg_save_btn">Save Local Profile</button>
+              <a href="dashboard.html" class="dd-btn dd-btn-secondary" data-i18n="reg_view_dash">Go to Dashboard</a>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sidebar Column -->
+        <aside class="space-y-6 lg:col-span-4">
+          <div class="dd-card p-6">
+            <h2 class="text-base font-bold text-[var(--dd-navy)]" data-i18n="reg_current_profile">Saved Local Profile</h2>
+            <div id="saved-profile-summary" class="mt-4 text-sm text-[var(--dd-text-secondary)]"></div>
+          </div>
+
+          <div class="dd-card p-6">
+            <h2 class="text-base font-bold text-[var(--dd-navy)]" data-i18n="reg_data_heading">Manage DoseDex Data</h2>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--dd-text-muted)]" data-i18n="reg_data_desc">Clears only DoseDex data (profile, records, reminders, preferences) stored in this browser. Other websites' data is never touched.</p>
+            <button type="button" id="clear-data-btn" class="dd-btn dd-btn-danger dd-btn-sm mt-4 w-full" data-i18n="reg_clear_btn">Clear All DoseDex Data</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    window.addEventListener('dosedex:ready', () => {
+      const app = window.DoseDexApp;
+      const form = document.getElementById('register-form');
+      const nameEl = document.getElementById('display-name');
+      const dobEl = document.getElementById('dob');
+      const sexEl = document.getElementById('sex');
+      const pregWrap = document.getElementById('pregnancy-wrap');
+      const pregEl = document.getElementById('pregnancy-status');
+      const stateEl = document.getElementById('state');
+      const districtEl = document.getElementById('district');
+      const localityEl = document.getElementById('locality');
+      const manualWrap = document.getElementById('manual-locality-wrap');
+      const manualInput = document.getElementById('manual-locality');
+      const saveBtn = document.getElementById('save-btn');
+      const feedbackEl = document.getElementById('reg-feedback');
+      const summaryEl = document.getElementById('saved-profile-summary');
+      const clearBtn = document.getElementById('clear-data-btn');
+
+      // Set max date to today
+      const todayIso = new Date().toISOString().split('T')[0];
+      dobEl.max = todayIso;
+
+      const existing = app.getProfile();
+      if (existing) {
+        nameEl.value = existing.displayName || '';
+        dobEl.value = existing.dob || '';
+        sexEl.value = existing.sex || '';
+        pregEl.value = existing.pregnant ? 'yes' : (existing.pregnancyChoice || 'no');
+        saveBtn.setAttribute('data-i18n', 'reg_update_btn');
+        saveBtn.textContent = app.t('reg_update_btn');
+      }
+
+      app.bindLocationDropdowns({
+        stateEl,
+        districtEl,
+        localityEl,
+        manualWrapEl: manualWrap,
+        manualInputEl: manualInput,
+        initialState: existing ? existing.state : '',
+        initialDistrict: existing ? existing.district : '',
+        initialLocality: existing ? existing.locality : '',
+        initialManual: existing ? Boolean(existing.isManualLocality) : false
+      });
+
+      function togglePregnancyField() {
+        const showPregnancy = sexEl.value === 'female' || sexEl.value === 'other';
+        if (showPregnancy) {
+          pregWrap.classList.remove('hidden');
+        } else {
+          pregWrap.classList.add('hidden');
+          pregEl.value = 'no';
+        }
+      }
+      sexEl.addEventListener('change', togglePregnancyField);
+      togglePregnancyField();
+
+      function clearErrors() {
+        form.querySelectorAll('.dd-field-error').forEach((el) => {
+          el.textContent = '';
+          el.classList.add('hidden');
+        });
+        form.querySelectorAll('.error').forEach((el) => el.classList.remove('error'));
+      }
+
+      function showFieldError(inputEl, errId, messageKey) {
+        inputEl.classList.add('error');
+        const err = document.getElementById(errId);
+        if (err) {
+          err.textContent = app.t(messageKey);
+          err.classList.remove('hidden');
+        }
+      }
+
+      function renderSummary() {
+        const p = app.getProfile();
+        if (!p) {
+          summaryEl.innerHTML = `<p class="text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('reg_no_profile'))}</p>`;
+          return;
+        }
+        const ageLabel = app.formatAge(p.dob);
+        summaryEl.innerHTML = `
+          <div class="space-y-3">
+            <div>
+              <div class="text-xs font-semibold uppercase text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('dash_profile_card'))}</div>
+              <div class="mt-0.5 text-base font-bold text-[var(--dd-navy)]">${app.escapeHtml(p.displayName || app.t('dash_anonymous'))}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 rounded-lg bg-[var(--dd-bg)] p-3 border border-[var(--dd-border)]">
+              <div>
+                <div class="text-xs text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('dash_age_label'))}</div>
+                <div class="font-semibold text-[var(--dd-navy)]">${app.escapeHtml(ageLabel)}</div>
+              </div>
+              <div>
+                <div class="text-xs text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('reg_dob_label'))}</div>
+                <div class="font-semibold text-[var(--dd-navy)]">${app.escapeHtml(app.formatDisplayDate(p.dob))}</div>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-[var(--dd-text-muted)]">${app.escapeHtml(app.t('dash_location_label'))}</div>
+              <div class="font-medium text-[var(--dd-text)]">${app.escapeHtml(p.locality)}, ${app.escapeHtml(p.district)}, ${app.escapeHtml(p.state)}</div>
+            </div>
+            ${p.pregnant ? `<span class="dd-badge dd-badge-blue">${app.escapeHtml(app.t('dash_pregnancy_active'))}</span>` : ''}
+          </div>
+        `;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearErrors();
+        feedbackEl.className = 'hidden';
+
+        let valid = true;
+        const dobVal = dobEl.value.trim();
+        if (!dobVal) {
+          showFieldError(dobEl, 'err-dob', 'err_dob_required');
+          valid = false;
+        } else {
+          const parsed = new Date(dobVal + 'T00:00:00');
+          const now = new Date();
+          const minDate = new Date(now.getFullYear() - 120, now.getMonth(), now.getDate());
+          if (Number.isNaN(parsed.getTime())) {
+            showFieldError(dobEl, 'err-dob', 'err_dob_required');
+            valid = false;
+          } else if (parsed > now) {
+            showFieldError(dobEl, 'err-dob', 'err_dob_future');
+            valid = false;
+          } else if (parsed < minDate) {
+            showFieldError(dobEl, 'err-dob', 'err_dob_range');
+            valid = false;
+          }
+        }
+
+        if (!sexEl.value) {
+          showFieldError(sexEl, 'err-sex', 'err_sex_required');
+          valid = false;
+        }
+
+        if (!stateEl.value) {
+          showFieldError(stateEl, 'err-state', 'err_state_required');
+          valid = false;
+        }
+
+        if (!districtEl.value) {
+          showFieldError(districtEl, 'err-district', 'err_district_required');
+          valid = false;
+        }
+
+        let isManual = false;
+        let finalLocality = localityEl.value;
+        if (!localityEl.value) {
+          showFieldError(localityEl, 'err-locality', 'err_locality_required');
+          valid = false;
+        } else if (localityEl.value === '__manual__') {
+          isManual = true;
+          finalLocality = manualInput.value.trim();
+          if (!finalLocality) {
+            showFieldError(manualInput, 'err-manual-locality', 'err_manual_locality');
+            valid = false;
+          }
+        }
+
+        if (!valid) {
+          const firstErr = form.querySelector('.error');
+          if (firstErr) firstErr.focus();
+          return;
+        }
+
+        const canAskPregnancy = sexEl.value === 'female' || sexEl.value === 'other';
+        const profile = {
+          displayName: nameEl.value.trim(),
+          dob: dobVal,
+          sex: sexEl.value,
+          pregnant: canAskPregnancy && pregEl.value === 'yes',
+          pregnancyChoice: canAskPregnancy ? pregEl.value : 'no',
+          state: stateEl.value,
+          district: districtEl.value,
+          locality: finalLocality,
+          isManualLocality: isManual,
+          updatedAt: new Date().toISOString()
+        };
+
+        app.saveProfile(profile);
+        saveBtn.setAttribute('data-i18n', 'reg_update_btn');
+        saveBtn.textContent = app.t('reg_update_btn');
+
+        feedbackEl.className = 'dd-notice dd-notice-success';
+        feedbackEl.textContent = app.t('reg_saved_msg');
+        app.showToast(app.t('reg_saved_msg'), 'success');
+        renderSummary();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        if (!window.confirm(app.t('reg_clear_confirm'))) return;
+        app.clearDoseDexData();
+        form.reset();
+        togglePregnancyField();
+        manualWrap.classList.add('hidden');
+        districtEl.disabled = true;
+        localityEl.disabled = true;
+        saveBtn.setAttribute('data-i18n', 'reg_save_btn');
+        saveBtn.textContent = app.t('reg_save_btn');
+        feedbackEl.className = 'dd-notice dd-notice-info';
+        feedbackEl.textContent = app.t('reg_cleared_msg');
+        app.showToast(app.t('reg_cleared_msg'), 'info');
+        renderSummary();
+        app.applyTranslations();
+      });
+
+      window.addEventListener('dosedex:langchange', renderSummary);
+      renderSummary();
+    });
+  </script>
+</body>
+</html>
