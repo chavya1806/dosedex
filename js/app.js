@@ -17,7 +17,7 @@
 
   const STORAGE_PREFIX = 'dosedex_v2_';
 
-  const NAV_PRIMARY = [
+   const NAV_PRIMARY = [
     { key: 'home', href: 'index.html', labelKey: 'nav_home' },
     { key: 'register', href: 'register.html', labelKey: 'nav_register' },
     { key: 'dashboard', href: 'dashboard.html', labelKey: 'nav_dashboard' },
@@ -28,12 +28,9 @@
     { key: 'statistics', href: 'statistics.html', labelKey: 'nav_statistics' }
   ];
 
-  const NAV_MORE = [
-    { key: 'developers', href: 'developers.html', labelKey: 'nav_developers', icon: 'users', color: '#0284C7' },
-    { key: 'contact', href: 'contact.html', labelKey: 'nav_contact', icon: 'share', color: '#4F46E5' }
-  ];
-
-  const NAV_ALL = [
+  // Top bar and mobile menu show only the 8 main pages.
+  // Developers and Contact appear ONLY in the footer.
+  const NAV_TOP = [
     { key: 'home', href: 'index.html', labelKey: 'nav_home', icon: 'home', color: '#2563EB' },
     { key: 'register', href: 'register.html', labelKey: 'nav_register', icon: 'user', color: '#4F46E5' },
     { key: 'dashboard', href: 'dashboard.html', labelKey: 'nav_dashboard', icon: 'grid', color: '#7C3AED' },
@@ -41,9 +38,7 @@
     { key: 'centres', href: 'centres.html', labelKey: 'nav_centres', icon: 'pin', color: '#0D9488' },
     { key: 'tracker', href: 'tracker.html', labelKey: 'nav_tracker', icon: 'check', color: '#059669' },
     { key: 'reminders', href: 'reminders.html', labelKey: 'nav_reminders', icon: 'bell', color: '#D97706' },
-    { key: 'statistics', href: 'statistics.html', labelKey: 'nav_statistics', icon: 'chart', color: '#E11D48' },
-    { key: 'developers', href: 'developers.html', labelKey: 'nav_developers', icon: 'users', color: '#0284C7' },
-    { key: 'contact', href: 'contact.html', labelKey: 'nav_contact', icon: 'share', color: '#4F46E5' }
+    { key: 'statistics', href: 'statistics.html', labelKey: 'nav_statistics', icon: 'chart', color: '#E11D48' }
   ];
 
   function getSvgIcon(name, size = 18) {
@@ -565,11 +560,10 @@
     return map[path] || 'home';
   }
 
-  function renderHeader() {
+    function renderHeader() {
     const header = document.getElementById('site-header');
     if (!header) return;
     const active = getActivePage();
-    const isMoreActive = NAV_MORE.some((item) => item.key === active);
 
     header.className = 'dd-header';
     header.innerHTML = `
@@ -584,21 +578,6 @@
           ${NAV_PRIMARY.map((item) => `
             <a href="${item.href}" class="dd-nav-link ${active === item.key ? 'active' : ''}" ${active === item.key ? 'aria-current="page"' : ''} data-i18n="${item.labelKey}">${escapeHtml(t(item.labelKey))}</a>
           `).join('')}
-
-          <div class="dd-dropdown" id="dd-more-dropdown">
-            <button type="button" class="dd-nav-link ${isMoreActive ? 'active' : ''}" id="dd-more-btn" aria-expanded="false" aria-haspopup="true" aria-controls="dd-more-menu">
-              <span data-i18n="more_label">${escapeHtml(t('more_label'))}</span>
-              ${getSvgIcon('chevronDown', 15)}
-            </button>
-            <div class="dd-dropdown-menu" id="dd-more-menu" role="menu">
-              ${NAV_MORE.map((item) => `
-                <a href="${item.href}" role="menuitem" class="dd-dropdown-item ${active === item.key ? 'active' : ''}" ${active === item.key ? 'aria-current="page"' : ''}>
-                  <span style="color:${item.color};display:inline-flex;">${getSvgIcon(item.icon, 16)}</span>
-                  <span data-i18n="${item.labelKey}">${escapeHtml(t(item.labelKey))}</span>
-                </a>
-              `).join('')}
-            </div>
-          </div>
         </nav>
 
         <div class="dd-controls">
@@ -622,7 +601,7 @@
       <div id="dd-mobile-menu" class="dd-mobile-menu" hidden>
         <nav class="dd-mobile-panel" aria-label="Mobile navigation">
           <div class="dd-mobile-grid">
-            ${NAV_ALL.map((item) => `
+            ${NAV_TOP.map((item) => `
               <a href="${item.href}" class="dd-mobile-link ${active === item.key ? 'active' : ''}" ${active === item.key ? 'aria-current="page"' : ''}>
                 <span style="color:${item.color};display:inline-flex;">${getSvgIcon(item.icon, 17)}</span>
                 <span data-i18n="${item.labelKey}">${escapeHtml(t(item.labelKey))}</span>
@@ -641,23 +620,6 @@
     // Theme toggle
     const themeBtn = document.getElementById('dd-theme-toggle');
     themeBtn.addEventListener('click', toggleTheme);
-
-    // Desktop More dropdown
-    const moreWrap = document.getElementById('dd-more-dropdown');
-    const moreBtn = document.getElementById('dd-more-btn');
-    const closeMore = () => {
-      moreWrap.classList.remove('open');
-      moreBtn.setAttribute('aria-expanded', 'false');
-    };
-    moreBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = !moreWrap.classList.contains('open');
-      moreWrap.classList.toggle('open', willOpen);
-      moreBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-    document.addEventListener('click', (e) => {
-      if (!moreWrap.contains(e.target)) closeMore();
-    });
 
     // Mobile Menu toggle
     const mobileToggle = document.getElementById('dd-mobile-toggle');
@@ -692,14 +654,13 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeMore();
-        if (mobileMenu.classList.contains('open')) closeMobile();
+      if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+        closeMobile();
       }
     });
   }
 
-  function renderFooter() {
+    function renderFooter() {
     const footer = document.getElementById('site-footer');
     if (!footer) return;
     const active = getActivePage();
@@ -744,50 +705,6 @@
     targets.forEach((el) => observer.observe(el));
   }
 
-  /* ================= Refined interaction effects ================= */
-  function initPolishAnimations() {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
-
-    // Reveal meaningful page sections and cards as they enter the viewport.
-    const candidates = document.querySelectorAll('main .dd-page-header, main .dd-card, main .dd-slider, main section');
-    const unique = Array.from(new Set(candidates));
-    unique.forEach((el, index) => {
-      if (el.classList.contains('dd-reveal') || el.classList.contains('dd-motion-reveal')) return;
-      el.classList.add('dd-motion-reveal');
-      el.style.setProperty('--dd-motion-delay', `${Math.min(index % 4, 3) * 75}ms`);
-    });
-
-    const revealItems = document.querySelectorAll('.dd-motion-reveal');
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('dd-motion-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.10, rootMargin: '0px 0px -24px 0px' });
-      revealItems.forEach((el) => observer.observe(el));
-    } else {
-      revealItems.forEach((el) => el.classList.add('dd-motion-visible'));
-    }
-
-    // Small click ripple on action controls; no dependency or layout changes.
-    document.addEventListener('click', (event) => {
-      const target = event.target.closest('.dd-btn, .dd-icon-btn, .dd-tab, .dd-slider-arrow');
-      if (!target || target.disabled) return;
-      const rect = target.getBoundingClientRect();
-      const ripple = document.createElement('span');
-      ripple.className = 'dd-ripple';
-      ripple.style.left = `${event.clientX - rect.left}px`;
-      ripple.style.top = `${event.clientY - rect.top}px`;
-      target.classList.add('dd-ripple-host');
-      target.appendChild(ripple);
-      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-    });
-  }
-
   /* ================= Boot ================= */
   function boot() {
     applyTheme(getTheme());
@@ -795,7 +712,6 @@
     renderFooter();
     applyTranslations();
     initScrollReveal();
-    initPolishAnimations();
 
     if (window.DoseDexNotifications) {
       window.DoseDexNotifications.startRuntimeChecker();
