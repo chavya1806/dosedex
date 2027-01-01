@@ -502,7 +502,20 @@ button, input, select, textarea {
   background: var(--dd-accent);
   color: #FFFFFF;
 }
+/* Strong Highlight for Age/Profile-Relevant Vaccines */
+.dd-vaccine-relevant {
+  border: 2px solid #2563EB !important;
+  border-left: 6px solid #2563EB !important;
+  background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 55%) !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14) !important;
+}
 
+html.dark .dd-vaccine-relevant {
+  border-color: #60A5FA !important;
+  border-left: 6px solid #3B82F6 !important;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.22) 0%, #111827 65%) !important;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.22) !important;
+}
 .dd-icon-tile {
   display: inline-flex;
   align-items: center;
@@ -1294,7 +1307,6 @@ html.dark .dd-footer-badge {
   background: #3B82F6;
   color: #FFFFFF;
 }
-
 .dd-footer-link {
   font-size: 0.84rem;
   font-weight: 600;
@@ -1310,7 +1322,20 @@ html.dark .dd-footer-badge {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Strong Highlight for Age/Profile-Relevant Vaccines */
+.dd-vaccine-relevant {
+  border: 2px solid #2563EB !important;
+  border-left: 6px solid #2563EB !important;
+  background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 55%) !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14) !important;
+}
 
+html.dark .dd-vaccine-relevant {
+  border-color: #60A5FA !important;
+  border-left: 6px solid #3B82F6 !important;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.22) 0%, #111827 65%) !important;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.22) !important;
+}
 /* Reduced Motion Respect (WCAG) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1399,70 +1424,4 @@ html.dark .dd-tab.active {
   border-radius: var(--dd-radius-lg);
   box-shadow: var(--dd-shadow-lg);
   padding: 1.5rem;
-}
-
-/* ==========================================================================
-   DoseDex Signature Finish — refined surfaces, depth and motion
-   ========================================================================== */
-:root {
-  --dd-shadow-card: 0 10px 30px rgba(15, 23, 42, .055), 0 2px 6px rgba(15, 23, 42, .025);
-  --dd-shadow-lift: 0 22px 48px rgba(15, 23, 42, .11), 0 5px 14px rgba(30, 58, 138, .06);
-}
-
-body {
-  background-image: radial-gradient(ellipse at 8% 0%, rgba(219,234,254,.42), transparent 34%),
-                    radial-gradient(ellipse at 94% 18%, rgba(224,231,255,.30), transparent 30%);
-  background-attachment: fixed;
-}
-html.dark body {
-  background-image: radial-gradient(ellipse at 8% 0%, rgba(30,58,138,.20), transparent 34%),
-                    radial-gradient(ellipse at 94% 18%, rgba(49,46,129,.14), transparent 30%);
-}
-.dd-header {
-  box-shadow: 0 4px 22px rgba(15,23,42,.035);
-}
-.dd-brand-name { letter-spacing: -.045em; }
-.dd-nav-link { transition: color var(--dd-transition), background var(--dd-transition), transform var(--dd-transition); }
-.dd-nav-link:hover { transform: translateY(-1px); }
-.dd-card {
-  border: 1px solid var(--dd-border);
-  box-shadow: var(--dd-shadow-card);
-  transition: transform 320ms cubic-bezier(.2,.8,.2,1), box-shadow 320ms ease, border-color 320ms ease, background-color 240ms ease;
-}
-.dd-card-hover:hover, .dd-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--dd-shadow-lift);
-  border-color: color-mix(in srgb, var(--dd-accent) 30%, var(--dd-border));
-}
-.dd-btn, .dd-icon-btn, .dd-tab, .dd-slider-arrow { transition: all 220ms cubic-bezier(.2,.8,.2,1); }
-.dd-btn:hover { transform: translateY(-2px); filter: saturate(1.06); }
-.dd-btn:active { transform: translateY(0) scale(.98); }
-.dd-page-header { position: relative; }
-.dd-page-header::after {
-  content: ''; display: block; width: 54px; height: 3px; margin-top: .8rem;
-  border-radius: 99px; background: linear-gradient(90deg, var(--dd-accent), #818cf8);
-}
-.dd-slider { box-shadow: 0 22px 55px rgba(15,23,42,.13); }
-.dd-slide img { transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
-.dd-slide.active img { transform: scale(1.025); }
-.dd-input, .dd-select, .dd-textarea { transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
-.dd-input:focus, .dd-select:focus, .dd-textarea:focus { box-shadow: 0 0 0 4px rgba(59,130,246,.12); }
-.dd-footer { box-shadow: 0 -8px 28px rgba(15,23,42,.025); }
-
-.dd-motion-reveal { opacity: 0; transform: translateY(20px); transition: opacity 650ms cubic-bezier(.2,.8,.2,1), transform 650ms cubic-bezier(.2,.8,.2,1); transition-delay: var(--dd-motion-delay, 0ms); }
-.dd-motion-reveal.dd-motion-visible { opacity: 1; transform: translateY(0); }
-.dd-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
-.dd-ripple {
-  position: absolute; z-index: -1; width: 12px; height: 12px; border-radius: 50%;
-  background: rgba(255,255,255,.32); transform: translate(-50%,-50%) scale(0);
-  animation: dd-ripple-wave 560ms ease-out forwards; pointer-events: none;
-}
-@keyframes dd-ripple-wave { to { transform: translate(-50%,-50%) scale(22); opacity: 0; } }
-@keyframes dd-soft-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.dd-icon-tile { transition: transform 280ms ease, box-shadow 280ms ease; }
-.dd-card:hover .dd-icon-tile { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 8px 18px rgba(30,58,138,.10); }
-@media (prefers-reduced-motion: reduce) {
-  .dd-motion-reveal { opacity: 1; transform: none; transition: none; }
-  .dd-ripple { display: none; }
-  .dd-card, .dd-btn, .dd-nav-link, .dd-slide img { transition: none !important; }
 }
